@@ -23,6 +23,6 @@ Suggesting the type while you write a commit, and looking over a history that al
 
 ## When it acts by itself
 
-It writes the type only if it expects to be right at least 85% of the time, a limit chosen by us. In cross-validation, with limits set on other projects, it fulfils it: 85.0% on 33% of the commits. In [eight repositories left aside](other-repositories.md), 92% on 37%, and in the worst of them, 67%.
+It writes the type only if it expects to be right at least 85% of the time, a limit chosen by us. In cross-validation, with limits set on other projects, it fulfils it: 85.0% on 33% of the commits. In [eight repositories that had no part in building it](other-repositories.md), 92% on 37%, and in the worst of them, 67%.
 
 **Outside the corpus, it does not reach that limit with code.** Nine out of ten of those sure answers are for commits with only upkeep files, which a rule settles (right in 94%). Of the commits with code it is sure of 5%, and right in 72% of those 139. There it agrees with the author 54% of the time, no more than answering each repository's most common type.

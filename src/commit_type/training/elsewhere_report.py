@@ -35,7 +35,7 @@ Written by `uv run commit-type elsewhere`; not edited by hand.
 
 The corpus only has commits that touch code in JavaScript, Python, PHP, Go, Ruby or Java. This is what happens with the latest {LAST} commits of public repositories that are not in it, which also change documentation, lockfiles and other languages. The type each author declared is hidden from the tool and compared with its answer.
 
-**Left aside until the end.** On these eight, which had no part in building the tool, it agrees with the author **{total.right / total.known:.0%}** of the time; one of its first two answers is right {total.in_first_two / total.known:.0%}. When it is sure ({total.acted / total.typed:.0%} of the commits), it is right **{_right_when_sure(total)}**. Those are totals; the repository matters a lot, and in {beaten} of the eight, answering always its most common type would have agreed more often.
+**New to the tool.** On these eight, which had no part in building it, it agrees with the author **{total.right / total.known:.0%}** of the time; one of its first two answers is right {total.in_first_two / total.known:.0%}. When it is sure ({total.acted / total.typed:.0%} of the commits), it is right **{_right_when_sure(total)}**. Those are totals; the repository matters a lot, and in {beaten} of the eight, answering always its most common type would have agreed more often.
 
 {_table("Repository", {_link(one): one.total for one in fresh})}
 

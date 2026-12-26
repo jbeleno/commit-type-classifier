@@ -75,8 +75,8 @@ def _on_other_repositories(found: list[dict[str, Any]]) -> None:
         f"{_share(totals, 'right', 'known'):.0%} of the time"
     )
     st.markdown(
-        f"The latest commits of {len(found)} public repositories that were left aside until the "
-        f"end. It is sure of {_share(totals, 'acted', 'typed'):.0%} of the commits, and right in "
+        f"The latest commits of {len(found)} public repositories that had no part in building "
+        f"it. It is sure of {_share(totals, 'acted', 'typed'):.0%} of the commits, and right in "
         f"**{_share(totals, 'acted_right', 'acted'):.0%}** of those, but most only change "
         "lockfiles, CI or settings, which a rule settles. **Where there is code** it agrees "
         f"{_share(code, 'right', 'known'):.0%} of the time, and is sure of "

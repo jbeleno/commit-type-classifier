@@ -4,7 +4,7 @@ Written by `uv run commit-type elsewhere`; not edited by hand.
 
 The corpus only has commits that touch code in JavaScript, Python, PHP, Go, Ruby or Java. This is what happens with the latest 600 commits of public repositories that are not in it, which also change documentation, lockfiles and other languages. The type each author declared is hidden from the tool and compared with its answer.
 
-**Left aside until the end.** On these eight, which had no part in building the tool, it agrees with the author **67%** of the time; one of its first two answers is right 86%. When it is sure (37% of the commits), it is right **92%**. Those are totals; the repository matters a lot, and in 2 of the eight, answering always its most common type would have agreed more often.
+**New to the tool.** On these eight, which had no part in building it, it agrees with the author **67%** of the time; one of its first two answers is right 86%. When it is sure (37% of the commits), it is right **92%**. Those are totals; the repository matters a lot, and in 2 of the eight, answering always its most common type would have agreed more often.
 
 | Repository | Commits with a type | Agrees | Always the same | Sure | Right when sure |
 |---|---|---|---|---|---|

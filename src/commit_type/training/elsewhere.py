@@ -3,7 +3,7 @@
 The corpus only holds commits that touch code in six languages. Real histories also have
 documentation, lockfiles and languages the model never read, so its cross-validation says
 little about them. Half of these repositories were looked at while designing the tool; the
-other half were left aside and measured once, at the end.
+other half had no part in it.
 """
 
 from __future__ import annotations

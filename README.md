@@ -43,7 +43,7 @@ The hook adds a tenth of a second. It never changes a type you wrote, leaves mer
 
 | Measured on | Right | Always the same answer |
 |---|---|---|
-| Eight public repositories, left aside until the end | **67%**, and 86% in its first two | 58% |
+| Eight public repositories that had no part in building it | **67%**, and 86% in its first two | 58% |
 | Their commits with code, where no rule helps | 54% | 55% |
 | 44,063 commits with code, in projects it never saw | **65.3%** [63.4 to 66.9] | 55.4% |
 
