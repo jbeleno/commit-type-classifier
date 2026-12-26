@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import socket
 from importlib.util import find_spec
 from pathlib import Path
 
@@ -24,6 +25,9 @@ _THEME = {
 def run(port: int) -> None:
     if find_spec("streamlit") is None:
         raise ValueError("the demo needs its extra packages: uv tool install '.[demo]'")
+    with socket.socket() as probe:
+        if probe.connect_ex(("localhost", port)) == 0:
+            raise ValueError(f"port {port} is taken: close the other demo or choose a --port")
     from streamlit.web import cli
 
     print(f"The demo is at http://localhost:{port} (Ctrl+C to close it)", flush=True)
