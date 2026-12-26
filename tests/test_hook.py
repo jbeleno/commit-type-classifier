@@ -93,6 +93,18 @@ def test_any_other_prefix_is_respected(hooked, message):
     assert hooked.message() == message
 
 
+@pytest.mark.parametrize("cleanup", ["scissors", "whitespace", "verbatim"])
+def test_the_suggestion_never_ends_in_the_commit(hooked, monkeypatch, cleanup):
+    hooked.git("config", "commit.cleanup", cleanup)
+    write_with_editor(hooked, monkeypatch, 'sed -i.old "1s/.*/docs: mine/" "$1"')
+    hooked.stage("README.md", README)
+    done = hooked.git("commit")
+
+    assert hooked.message().startswith("docs: mine")
+    assert "commit-type" not in hooked.message()
+    assert ("commit-type: docs (" in done.stderr) == (cleanup != "scissors")
+
+
 def test_with_an_editor_the_suggestion_is_a_comment(hooked, monkeypatch):
     write_with_editor(
         hooked, monkeypatch, f'cp "$1" "{hooked.path.parent}/seen"; echo "docs: mine" > "$1"'

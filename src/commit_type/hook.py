@@ -79,6 +79,9 @@ def prepare(repository: Path, message_file: Path, source: str, model: Model) -> 
             return f"{summary(suggestion)}; not sure enough to write it"
         content = f"{suggestion.label}: {content.lstrip()}"
         note = f"wrote {summary(suggestion)}; to change it: git commit --amend"
+    elif _setting(repository, r"commit\.cleanup") in {"verbatim", "whitespace"}:
+        # Git is told to keep the comments, so this one would end in the commit.
+        return summary(suggestion)
     else:
         content = _with_comment(content, comment, f"commit-type: {summary(suggestion)}")
         note = None
@@ -102,28 +105,40 @@ def _is_replaying(repository: Path) -> bool:
 
 
 def _comment_mark(repository: Path) -> str:
-    try:
-        found = run(repository, "config", "--get-regexp", r"^core\.comment(char|string)$")
-    except GitError:
-        return "#"
-    mark = found.strip().splitlines()[-1].partition(" ")[2]
+    mark = _setting(repository, r"core\.comment(char|string)")
     return "#" if mark in {"", "auto"} else mark
+
+
+def _setting(repository: Path, name: str) -> str:
+    """The value git would use, or nothing; ``name`` is a pattern."""
+    try:
+        found = run(repository, "config", "--get-regexp", f"^{name}$")
+    except GitError:
+        return ""
+    return found.strip().splitlines()[-1].partition(" ")[2]
 
 
 def _written(content: str, comment: str) -> str:
     """What the author has typed: no comments, nor the diff that ``commit -v`` appends."""
     lines: list[str] = []
     for line in content.splitlines():
-        if line.startswith(comment) and " >8 " in line:
+        if _is_scissors(line, comment):
             break
         if not line.startswith(comment):
             lines.append(line)
     return "\n".join(lines).strip()
 
 
+def _is_scissors(line: str, comment: str) -> bool:
+    return line.startswith(comment) and " >8 " in line
+
+
 def _with_comment(content: str, comment: str, text: str) -> str:
     """Put a comment above the ones git writes, leaving the first line free to type on."""
     lines = content.splitlines() or [""]
     first = next((i for i, line in enumerate(lines) if line.startswith(comment)), len(lines))
+    if first < len(lines) and _is_scissors(lines[first], comment):
+        # With commit.cleanup=scissors git discards only what is under this line.
+        first += 1
     before = lines[:first] or [""]
     return "\n".join([*before, f"{comment} {text}", *lines[first:]]) + "\n"
