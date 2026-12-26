@@ -7,7 +7,7 @@ import pytest
 from commit_type.llm.chat import MAX_STEPS, Conversation
 from commit_type.llm.ollama import Ollama, OllamaError
 from commit_type.llm.tools import toolbox
-from commit_type.llm.write import MAX_DIFF, draft_message
+from commit_type.llm.write import MAX_DIFF, MAX_SUBJECT, draft_message
 
 DOCS = "diff --git a/README.md b/README.md\n+Install it with make\n"
 
@@ -33,6 +33,11 @@ def test_an_answer_that_is_not_a_subject_is_explained(ollama, model, content):
 def test_long_diffs_are_cut_before_being_sent(ollama, model):
     draft(ollama, model, '{"subject": "x"}', DOCS + "+word\n" * 10_000)
     assert len(ollama.asked[0]["messages"][1]["content"]) < MAX_DIFF + 100
+
+
+def test_a_subject_that_never_ends_is_cut(ollama, model):
+    written = draft(ollama, model, json.dumps({"subject": "word " * 100}))
+    assert len(written.partition(": ")[2]) == MAX_SUBJECT
 
 
 @pytest.mark.usefixtures("no_ollama")
