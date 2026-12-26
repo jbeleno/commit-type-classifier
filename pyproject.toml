@@ -1,47 +1,81 @@
 [project]
-name = "c2-commit-classifier"
-version = "0.1.0"
-description = "AI-powered Conventional Commit classifier (message + diff)"
-requires-python = ">=3.11,<3.13"
-dependencies = [
-    "datasets>=2.18.0",
-    "huggingface-hub>=0.23.0",
-    "transformers>=4.40.0",
-    "torch>=2.2.0",
-    "accelerate>=0.30.0",
-    "tensorflow>=2.15.0",
-    "tf-keras>=2.15.0",
-    "scikit-learn>=1.4.0",
-    "imbalanced-learn>=0.12.0",
-    "pandas>=2.2.0",
-    "numpy>=1.26.0",
-    "pyarrow>=15.0.0",
-    "streamlit>=1.33.0",
-    "plotly>=5.20.0",
-    "sqlalchemy>=2.0.0",
-    "typer>=0.12.0",
-    "rich>=13.7.0",
-    "keras-tuner>=1.4.7",
-    "tqdm>=4.66.0",
-    "pydriller>=2.6",
-    "tabulate>=0.10.0",
-    "python-pptx>=1.0.2",
-    "sacrebleu>=2.6.0",
-    "rouge-score>=0.1.2",
-]
+name = "commit-type"
+version = "1.0.0"
+description = "Says what kind of change a Git commit is, from its message and diff"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.3"]
 
 [project.optional-dependencies]
-dev = [
-    "pytest>=8.0.0",
-    "pytest-cov>=5.0.0",
-    "ruff>=0.6",
-    "jupyter>=1.0.0",
-    "ipykernel>=6.29.0",
+demo = [
+    "altair>=6.0",
+    "pandas>=3.0",
+    "streamlit>=1.50",
+]
+train = [
+    "matplotlib>=3.11",
+    "pandas>=3.0",
+    "pyarrow>=22.0",
+    "scikit-learn>=1.10",
 ]
 
-[tool.uv]
-package = false
+[project.scripts]
+commit-type = "commit_type.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<1.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "commit-type[demo,train]",
+    "mypy>=1.18",
+    "pandas-stubs>=2.3",
+    "pytest>=9.0",
+    "pytest-cov>=7.0",
+    "ruff>=0.14",
+]
+
+[tool.uv.sources]
+commit-type = { workspace = true }
+
+[tool.uv.workspace]
+members = ["."]
+exclude = ["experiments"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["commit_type"]
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.mypy]
+strict = true
+files = ["src"]
+disallow_any_generics = false
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "altair.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["experiments"]
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F"]
-ignore = ["E402"] # the scripts add the project root to sys.path before importing it
+select = ["E", "F", "I", "B", "UP", "SIM", "PL", "PT", "RUF", "ARG", "PD", "C90"]
+ignore = [
+    "PLR2004", # limits read better next to what they limit
+    "PLC0415", # the demo and the training load only when their command runs
+    "RUF001",  # typographic quotes in the text people read
+    "RUF002",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/commit_type/training/report.py" = ["E501"]
+"src/commit_type/training/elsewhere.py" = ["E501"]

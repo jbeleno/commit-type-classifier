@@ -8,19 +8,17 @@ __pycache__/
 .env
 *.log
 
-# --- Large raw dataset (415 MB — regenerable via src/data/download.py) ---
-data/raw/commits_raw.parquet
-# data/processed/ and data/splits/ ARE committed (small enough, useful for repro)
+# --- Large files the experiments download or train ---
+experiments/data/
+experiments/models_saved/baseline_tfidf.joblib
+experiments/models_saved/cnn_text/
+experiments/models_saved/distilbert/
+experiments/models_saved/codebert/
 
-# --- Large model weights (regenerable via training) ---
-# Keep reports/, ensemble/weights.json, probs/*.npy — small and useful
-models_saved/baseline_tfidf.joblib
-models_saved/cnn_text/
-models_saved/distilbert/
-models_saved/codebert/
-
-# --- SQLite history (local prediction log) ---
-db/*.sqlite
+# --- Test reports ---
+.coverage
+.coverage.*
+htmlcov/
 
 # --- IDE ---
 .vscode/
