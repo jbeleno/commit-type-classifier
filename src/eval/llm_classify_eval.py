@@ -25,7 +25,6 @@ if str(ROOT) not in sys.path:
 import numpy as np
 import pandas as pd
 from rich.console import Console
-from rich.table import Table
 
 from src.config import CLASS_TO_IDX, MODELS_DIR, TARGET_CLASSES
 from src.llm import ollama_client

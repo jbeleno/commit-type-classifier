@@ -100,7 +100,7 @@ def main() -> int:
                 p = predict(sample["message"], sample["diff"], model)
                 table.add_row(model, p.label, f"{p.confidence:.2f}")
             except Exception as e:  # noqa: BLE001
-                table.add_row(model, f"[red]ERROR[/red]", str(e))
+                table.add_row(model, "[red]ERROR[/red]", str(e))
         console.print(table)
         console.print()
 

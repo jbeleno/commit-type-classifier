@@ -26,7 +26,6 @@ import argparse
 import json
 import sys
 import time
-from dataclasses import asdict
 from pathlib import Path
 from typing import Dict, List
 
@@ -42,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.config import CLASS_TO_IDX, IDX_TO_CLASS, MODELS_DIR, TARGET_CLASSES
+from src.config import IDX_TO_CLASS, MODELS_DIR, TARGET_CLASSES
 from src.llm import ollama_client
 from src.llm.generator import GeneratedCommit, few_shot_pool, generate_commit_message
 from src.llm.prompts import STRATEGIES

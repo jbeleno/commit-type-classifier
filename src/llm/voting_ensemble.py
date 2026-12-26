@@ -42,7 +42,7 @@ from rich.console import Console
 from rich.table import Table
 from sklearn.metrics import f1_score
 
-from src.config import CLASS_TO_IDX, IDX_TO_CLASS, MODELS_DIR, TARGET_CLASSES
+from src.config import CLASS_TO_IDX, IDX_TO_CLASS, MODELS_DIR
 from src.models.baseline_tfidf import ARTIFACT as BASELINE_PATH, NUMERIC_COLS
 from src.utils import evaluation_report, load_split, print_report, save_report
 

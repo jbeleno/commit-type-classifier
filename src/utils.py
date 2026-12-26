@@ -16,7 +16,7 @@ from sklearn.metrics import (
 )
 from sklearn.utils.class_weight import compute_class_weight
 
-from src.config import CLASS_TO_IDX, IDX_TO_CLASS, SPLITS_DIR, TARGET_CLASSES
+from src.config import CLASS_TO_IDX, IDX_TO_CLASS, SPLITS_DIR
 
 
 def load_split(name: str) -> pd.DataFrame:

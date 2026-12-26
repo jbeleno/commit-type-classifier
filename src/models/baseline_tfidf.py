@@ -19,7 +19,6 @@ import argparse
 import sys
 
 import joblib
-import numpy as np
 import scipy.sparse as sp
 from rich.console import Console
 from sklearn.feature_extraction.text import TfidfVectorizer

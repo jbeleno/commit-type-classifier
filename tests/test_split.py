@@ -4,7 +4,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from src.config import CLASS_TO_IDX, SPLITS_DIR, SPLIT_RATIOS, TARGET_CLASSES
+from src.config import SPLITS_DIR, SPLIT_RATIOS, TARGET_CLASSES
 
 
 @pytest.fixture(scope="module")

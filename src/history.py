@@ -13,7 +13,6 @@ flows ("log this prediction with model='baseline_tfidf'") keep working.
 from __future__ import annotations
 
 import datetime as _dt
-from pathlib import Path
 from typing import Dict, List, Optional
 
 from sqlalchemy import (
