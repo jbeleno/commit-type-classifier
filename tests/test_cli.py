@@ -4,6 +4,7 @@ import socket
 import subprocess
 import sys
 import time
+from pathlib import Path
 from urllib.request import urlopen
 
 import pytest
@@ -121,12 +122,12 @@ def test_a_port_that_does_not_exist_is_rejected(port, capsys):
 def test_a_trial_never_replaces_the_served_model(monkeypatch):
     calls = []
     monkeypatch.setattr(
-        "commit_type.training.reproduce.reproduce", lambda output, sample: calls.append(output)
+        "commit_type.training.reproduce.reproduce", lambda *given: calls.append(given)
     )
     main(["reproduce", "--sample", "500"])
     main(["reproduce", "--sample", "500", "--output", "elsewhere"])
     main(["reproduce"])
-    assert calls == [Path("trial"), Path("elsewhere"), None]
+    assert calls == [(Path("trial"), 500), (Path("elsewhere"), 500), (None, None)]
 
 
 def test_write_uses_the_first_model_there_is(ollama, repository, capsys):
