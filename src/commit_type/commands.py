@@ -24,7 +24,8 @@ def suggest(options: argparse.Namespace) -> int:
     if options.json:
         print(json.dumps(_as_dict(suggestion), indent=2))
         return 0
-    print(hook.summary(suggestion) + ("" if suggestion.sure else "  [not sure]"))
+    acts = "the hook writes it" if suggestion.sure else "only a suggestion"
+    print(f"{hook.summary(suggestion)}  [{acts}]")
     for token in suggestion.evidence:
         print(f"  - {describe(token)}")
     return 0

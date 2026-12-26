@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 from collections import Counter
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
@@ -16,7 +16,7 @@ from numpy.typing import NDArray
 
 from commit_type.diff import Diff
 from commit_type.features import tokens
-from commit_type.files import RIGHT_ENOUGH, SHARES, decided_by, language
+from commit_type.files import RIGHT_ENOUGH, SHARES, decided_by
 from commit_type.labels import LABELS
 
 type FloatArray = NDArray[np.float64]
@@ -24,7 +24,7 @@ type FloatArray = NDArray[np.float64]
 
 @dataclass(frozen=True)
 class Suggestion:
-    """The answer for one commit. ``sure`` says whether it is safe to act on it."""
+    """The answer for one commit. ``sure`` says whether the hook writes it without asking."""
 
     label: str
     probabilities: dict[str, float]
@@ -42,7 +42,11 @@ class Suggestion:
 
 @dataclass(frozen=True)
 class Model:
-    """TF-IDF and multinomial logistic regression, reduced to the arrays they need."""
+    """TF-IDF and multinomial logistic regression, reduced to the arrays they need.
+
+    From a probability of ``threshold`` it was right often enough on the corpus. Nothing is
+    decided with it: ``training/elsewhere.py`` measures whether it holds in other repositories.
+    """
 
     vocabulary: tuple[str, ...]
     idf: FloatArray
@@ -61,20 +65,16 @@ class Model:
         """The type of a commit: by its files when none has code, or by what was learned.
 
         The corpus only has commits that touch code, so the model has nothing to say about
-        a README or a lockfile. Nor is it safe to act on languages it never read, or on half
-        a commit: the limit was measured with a message and a diff.
+        a README or a lockfile. With code it is never sure: the limit that held on the corpus
+        did not hold in other repositories.
         """
-        paths = Diff(diff).paths
-        by_files = decided_by(paths)
+        by_files = decided_by(Diff(diff).paths)
         if by_files is not None:
             reason = "docs:all" if by_files == "docs" else "upkeep:all"
             shares = SHARES[by_files]
             sure = shares[by_files] >= RIGHT_ENOUGH
             return Suggestion(by_files, shares, sure, evidence=(reason,))
-        learned = self.learned(message, diff)
-        familiar = all(f"language:{language(path)}" in self._column for path in paths)
-        whole = bool(message.strip() and paths)
-        return replace(learned, sure=learned.sure and familiar and whole)
+        return self.learned(message, diff)
 
     def learned(self, message: str, diff: str = "") -> Suggestion:
         """What the weights say, whatever the files."""
@@ -87,7 +87,7 @@ class Model:
         return Suggestion(
             label=LABELS[best],
             probabilities=dict(zip(LABELS, map(float, probability), strict=True)),
-            sure=bool(probability[best] >= self.threshold),
+            sure=False,
             evidence=self._evidence(columns, pushes, best),
         )
 

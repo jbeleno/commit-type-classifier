@@ -55,20 +55,12 @@ def test_files_without_code_settle_the_type(model):
     assert found.probability < 1
 
 
-def test_it_never_acts_on_a_language_it_did_not_read(model):
-    diff = "diff --git a/tests/test_cart.{0} b/tests/test_cart.{0}\n+assert cart\n"
-    known, unknown = (model.suggest("test the cart", diff.format(x)) for x in ("py", "rs"))
-    assert known.sure
-    assert unknown.label == "test"
-    assert not unknown.sure
-
-
-def test_it_never_acts_on_half_a_commit(model):
+def test_with_code_it_only_suggests_however_certain(model):
     diff = "diff --git a/tests/test_cart.py b/tests/test_cart.py\n+assert cart\n"
-    assert model.suggest("test the cart", diff).sure
-    assert model.learned("", diff).sure
-    assert not model.suggest("", diff).sure
-    assert not model.suggest("test the cart", "").sure
+    found = model.suggest("test the cart", diff)
+    assert found.probability > model.threshold
+    assert not found.sure
+    assert not model.suggest("test the cart", diff + "diff --git a/go.sum b/go.sum\n+x\n").sure
 
 
 def test_the_evidence_is_what_favours_the_answer(tiny):

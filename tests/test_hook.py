@@ -1,7 +1,7 @@
 """The hook, installed in real repositories and called by the real ``git commit``."""
 
+import subprocess
 import time
-from dataclasses import replace
 
 import pytest
 
@@ -18,31 +18,12 @@ def hooked(repository):
     return repository
 
 
-def write_with_editor(repository, monkeypatch, script: str) -> None:
-    """Make git open an ``editor`` that is this shell script; ``$1`` is the message file."""
-    editor = repository.path.parent / "editor.sh"
-    editor.write_text(f"#!/bin/sh\n{script}\n")
-    editor.chmod(0o755)
-    monkeypatch.setenv("GIT_EDITOR", f"'{editor}'")
-
-
-def test_a_sure_type_is_written(hooked):
+def test_a_type_settled_by_a_rule_is_written(hooked):
     hooked.stage("go.mod", MODULE)
     done = hooked.git("commit", "-m", "require a newer Go")
 
     assert hooked.message() == "chore: require a newer Go"
     assert "wrote chore" in done.stderr
-
-
-def test_an_unsure_type_is_only_suggested(hooked, model):
-    hooked.stage("x.js", "use(client)\n")
-    (hooked.path / "MSG").write_text("use it")
-    strict = replace(model, threshold=1.1)
-
-    note = hook.prepare(hooked.path, hooked.path / "MSG", "message", strict)
-
-    assert "not sure enough" in note
-    assert (hooked.path / "MSG").read_text() == "use it"
 
 
 @pytest.mark.parametrize("message", ["feat: explain", "chore(docs): explain", "fix!: explain"])
@@ -102,56 +83,6 @@ def test_a_long_rule_of_dashes_is_read_at_once(repository, model):
     assert time.monotonic() - started < 5
 
 
-@pytest.mark.parametrize("cleanup", ["scissors", "whitespace", "verbatim"])
-def test_the_suggestion_never_ends_in_the_commit(hooked, monkeypatch, cleanup):
-    hooked.git("config", "commit.cleanup", cleanup)
-    write_with_editor(hooked, monkeypatch, 'sed -i.old "1s/.*/docs: mine/" "$1"')
-    hooked.stage("README.md", README)
-    done = hooked.git("commit")
-
-    assert hooked.message().startswith("docs: mine")
-    assert "commit-type" not in hooked.message()
-    assert ("commit-type: docs (" in done.stderr) == (cleanup != "scissors")
-
-
-def test_with_an_editor_the_suggestion_is_a_comment(hooked, monkeypatch):
-    write_with_editor(
-        hooked, monkeypatch, f'cp "$1" "{hooked.path.parent}/seen"; echo "docs: mine" > "$1"'
-    )
-    hooked.stage("README.md", README)
-    hooked.git("commit")
-
-    seen = (hooked.path.parent / "seen").read_text().splitlines()
-    assert seen[0] == ""
-    assert seen[1].startswith("# commit-type: docs (")
-    assert hooked.message() == "docs: mine"
-
-
-def test_closing_the_editor_without_writing_still_cancels(hooked, monkeypatch):
-    write_with_editor(hooked, monkeypatch, "exit 0")
-    hooked.stage("README.md", README)
-    with pytest.raises(Exception, match="returned non-zero"):
-        hooked.git("commit")
-    assert hooked.message() == "chore: start"
-
-
-def test_the_diff_of_a_verbose_commit_is_not_read_as_the_message(hooked, monkeypatch):
-    write_with_editor(hooked, monkeypatch, f'cp "$1" "{hooked.path.parent}/seen"; exit 0')
-    hooked.stage("README.md", README)
-    with pytest.raises(Exception, match="returned non-zero"):
-        hooked.git("commit", "--verbose")
-    seen = (hooked.path.parent / "seen").read_text()
-    assert seen.index("commit-type:") < seen.index(">8")
-
-
-def test_another_comment_character_is_respected(hooked, monkeypatch):
-    hooked.git("config", "core.commentChar", ";")
-    write_with_editor(hooked, monkeypatch, 'sed -i.old "1s/.*/docs: mine/" "$1"')
-    hooked.stage("README.md", README)
-    hooked.git("commit")
-    assert hooked.message() == "docs: mine"
-
-
 def test_amend_merge_and_rebase_keep_their_messages(hooked):
     hooked.git("switch", "-q", "-c", "side")
     hooked.stage("go.mod", MODULE)
@@ -167,6 +98,31 @@ def test_amend_merge_and_rebase_keep_their_messages(hooked):
     hooked.git("merge", "-q", "--no-ff", "-m", "join both", "main")
     subjects = hooked.git("log", "--format=%s").stdout.splitlines()
     assert sum(subject.startswith("chore:") for subject in subjects) == 1
+
+
+def test_amending_with_a_new_message_does_not_judge_only_what_is_added(hooked):
+    hooked.commit("feat: handle the empty cart", "cart.py", "cart = []\n")
+    hooked.stage("go.sum", MODULE)
+    done = hooked.git("commit", "--amend", "-m", "handle the empty cart")
+    assert hooked.message() == "handle the empty cart"
+    assert "commit-type" not in done.stderr
+
+
+def test_a_merge_finished_by_hand_keeps_its_message(hooked):
+    hooked.git("switch", "-q", "-c", "side")
+    hooked.commit("chore: module", "go.mod", MODULE)
+    hooked.git("switch", "-q", "main")
+    hooked.commit("docs: explain", "README.md", README)
+    hooked.git("merge", "-q", "--no-ff", "--no-commit", "side")
+    hooked.git("commit", "-m", "join both")
+    assert hooked.message() == "join both"
+
+
+def test_an_empty_message_still_cancels(hooked):
+    hooked.stage("go.mod", MODULE)
+    with pytest.raises(subprocess.CalledProcessError):
+        hooked.git("commit", "-m", "")
+    assert hooked.message() == "chore: start"
 
 
 def test_a_broken_hook_never_blocks_a_commit(hooked):

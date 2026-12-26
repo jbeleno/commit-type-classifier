@@ -33,7 +33,9 @@ def test_being_sure_over_a_type_it_never_answers_is_a_mistake(model):
     bump = "diff --git a/go.mod b/go.mod\n+a\n"
     result = audit([Commit("a", "chore: bump", bump), Commit("b", "perf: bump", bump)], model)
     assert (result.agreement, result.agreement_when_sure) == (1, 0.5)
-    assert describe_audit(result).endswith("When the model is sure (2), they agree 50%.")
+    assert describe_audit(result).endswith(
+        "Where the hook writes the type by itself (2), they agree 50%."
+    )
 
 
 def test_the_declared_type_is_hidden_from_the_model(model):

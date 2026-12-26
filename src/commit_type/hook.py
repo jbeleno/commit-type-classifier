@@ -1,4 +1,7 @@
-"""A ``prepare-commit-msg`` hook that suggests the type and never blocks a commit."""
+"""A ``prepare-commit-msg`` hook that never blocks a commit.
+
+It writes the type when a rule about the files settles it. With code, it only suggests.
+"""
 
 from __future__ import annotations
 
@@ -14,8 +17,10 @@ NAME = "prepare-commit-msg"
 _OURS = "# Installed by commit-type"
 # With these sources the message was already decided by someone else.
 _LEAVE_ALONE = {"merge", "squash", "commit"}
-# While one of these exists, git is replaying commits that already have a message.
-_REPLAYING = ("rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD")
+# While one of these exists, git is joining or replaying commits that already have a message.
+_REPLAYING = ("rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD", "MERGE_HEAD")
+# Git does not tell the hook that it is amending, and what is staged is then only a part.
+_UNLESS_AMENDING = 'ps -ww -o args= -p "$PPID" 2>/dev/null | grep -q -e --amend ||'
 # Beginnings with a meaning of their own: rebase looks for "fixup!", and some teams write
 # "deps:", "net/http:" or an emoji.
 _TAKEN = re.compile(
@@ -35,13 +40,12 @@ def path_in(repository: Path) -> Path:
 def install(repository: Path) -> Path:
     hook = path_in(repository)
     # Isolated: Python would otherwise import a json.py of the repository before its own.
-    command = f'{shlex.quote(sys.executable)} -I -m commit_type hook run "$@"'
+    run_hook = f'{shlex.quote(sys.executable)} -I -m commit_type hook run "$@"'
+    command = f"{_UNLESS_AMENDING} {run_hook} || true"
     if hook.exists() and _OURS not in hook.read_text(errors="replace"):
-        raise HookError(f"{hook} already exists. Add this line to it:\n  {command} || true")
+        raise HookError(f"{hook} already exists. Add this line to it:\n  {command}")
     hook.parent.mkdir(parents=True, exist_ok=True)
-    hook.write_text(
-        f"#!/bin/sh\n{_OURS}. To remove it: commit-type hook remove\n{command} || true\n"
-    )
+    hook.write_text(f"#!/bin/sh\n{_OURS}. To remove it: commit-type hook remove\n{command}\n")
     hook.chmod(0o755)
     return hook
 
@@ -57,36 +61,26 @@ def remove(repository: Path) -> Path:
 
 
 def prepare(repository: Path, message_file: Path, source: str, model: Model) -> str | None:
-    """Edit the message git is about to use and return what to tell the user, if anything.
+    """Return what to tell the user, if anything, writing the type when a rule settles it.
 
-    With ``-m`` the type is written only when the model is sure. When an editor is about to
-    open, the suggestion goes in as a comment, so the author decides.
+    A suggestion never goes into the message, not even as a comment: git keeps those with
+    some values of ``--cleanup``, which the hook cannot see.
     """
     if source in _LEAVE_ALONE or _is_replaying(repository):
         return None
     content = message_file.read_text(encoding="utf-8", errors="surrogateescape")
-    comment = _comment_mark(repository)
-    written = _written(content, comment)
+    written = _written(content, _comment_mark(repository))
     if _TAKEN.match(written):
         return None
     diff = staged_diff(repository)
     if not diff.strip() and not written:
         return None
     suggestion = model.suggest(written, diff)
-
-    if source == "message":
-        if not suggestion.sure:
-            return f"{summary(suggestion)}; not sure enough to write it"
-        content = f"{suggestion.label}: {content.lstrip()}"
-        note = f"wrote {summary(suggestion)}; to change it: git commit --amend"
-    elif _setting(repository, r"commit\.cleanup") in {"verbatim", "whitespace"}:
-        # Git is told to keep the comments, so this one would end in the commit.
-        return summary(suggestion)
-    else:
-        content = _with_comment(content, comment, f"commit-type: {summary(suggestion)}")
-        note = None
+    if not (suggestion.sure and written and source == "message"):
+        return f"maybe {summary(suggestion)}; your message stays as you write it"
+    content = f"{suggestion.label}: {content.lstrip()}"
     message_file.write_text(content, encoding="utf-8", errors="surrogateescape")
-    return note
+    return f"wrote {summary(suggestion)}; to change it: git commit --amend"
 
 
 def summary(suggestion: Suggestion) -> str:
@@ -105,40 +99,21 @@ def _is_replaying(repository: Path) -> bool:
 
 
 def _comment_mark(repository: Path) -> str:
-    mark = _setting(repository, r"core\.comment(char|string)")
-    return "#" if mark in {"", "auto"} else mark
-
-
-def _setting(repository: Path, name: str) -> str:
-    """The value git would use, or nothing; ``name`` is a pattern."""
     try:
-        found = run(repository, "config", "--get-regexp", f"^{name}$")
+        found = run(repository, "config", "--get-regexp", r"^core\.comment(char|string)$")
     except GitError:
-        return ""
-    return found.strip().splitlines()[-1].partition(" ")[2]
+        return "#"
+    mark = found.strip().splitlines()[-1].partition(" ")[2]
+    return "#" if mark in {"", "auto"} else mark
 
 
 def _written(content: str, comment: str) -> str:
     """What the author has typed: no comments, nor the diff that ``commit -v`` appends."""
     lines: list[str] = []
     for line in content.splitlines():
-        if _is_scissors(line, comment):
-            break
-        if not line.startswith(comment):
+        if line.startswith(comment):
+            if " >8 " in line:
+                break
+        else:
             lines.append(line)
     return "\n".join(lines).strip()
-
-
-def _is_scissors(line: str, comment: str) -> bool:
-    return line.startswith(comment) and " >8 " in line
-
-
-def _with_comment(content: str, comment: str, text: str) -> str:
-    """Put a comment above the ones git writes, leaving the first line free to type on."""
-    lines = content.splitlines() or [""]
-    first = next((i for i, line in enumerate(lines) if line.startswith(comment)), len(lines))
-    if first < len(lines) and _is_scissors(lines[first], comment):
-        # With commit.cleanup=scissors git discards only what is under this line.
-        first += 1
-    before = lines[:first] or [""]
-    return "\n".join([*before, f"{comment} {text}", *lines[first:]]) + "\n"

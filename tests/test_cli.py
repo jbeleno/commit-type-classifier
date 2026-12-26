@@ -20,6 +20,20 @@ def test_suggest_reads_what_is_staged(repository, capsys):
     assert capsys.readouterr().out.startswith("docs (")
 
 
+def test_suggest_says_what_the_hook_would_do(repository, capsys):
+    where = ["--repository", str(repository.path)]
+    repository.stage("go.sum", "module shop\n")
+    main(["suggest", "-m", "add tests for the cart", *where])
+    repository.stage("tests/test_cart.py", "assert cart\n")
+    main(["suggest", "-m", "add tests for the cart", *where])
+
+    answers = [line for line in capsys.readouterr().out.splitlines() if "then" in line]
+    assert [line.partition("  ")[2] for line in answers] == [
+        "[the hook writes it]",
+        "[only a suggestion]",
+    ]
+
+
 def test_suggest_reads_a_file_and_answers_in_json(tmp_path, capsys):
     (tmp_path / "change.diff").write_text(DOCS)
     arguments = ["suggest", "-m", "explain it", "--diff", str(tmp_path / "change.diff"), "--json"]

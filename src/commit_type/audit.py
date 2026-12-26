@@ -49,7 +49,7 @@ class Audit:
 
     @property
     def sure(self) -> list[Reviewed]:
-        """Where the hook would write the type, also over one that the model never answers."""
+        """Where the hook writes the type if there is none, also over one it never answers."""
         return [one for one in self.commits if one.declared and one.suggestion.sure]
 
     @property
@@ -104,7 +104,7 @@ def describe_audit(result: Audit) -> str:
         )
     if result.agreement_when_sure is not None:
         lines.append(
-            f"When the model is sure ({len(result.sure)}), "
+            f"Where the hook writes the type by itself ({len(result.sure)}), "
             f"they agree {result.agreement_when_sure:.0%}."
         )
     return "\n".join(lines)

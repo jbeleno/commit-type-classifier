@@ -15,7 +15,7 @@ _INSTRUCTIONS = (
     "You help with the Git commits of the user. To classify a commit or look at a repository, "
     "call a tool: never guess. The user already sees the result of each tool, so answer with one "
     "to three short sentences about what stands out. The classifier is wrong about one time in "
-    "three; when it is not sure, say so."
+    "three; unless it is sure, say that it is only a suggestion."
 )
 
 
