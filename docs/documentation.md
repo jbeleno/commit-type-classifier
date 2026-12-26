@@ -51,6 +51,14 @@ toc-depth: 3
 numbersections: true
 ---
 
+> **Corrections, December 2026.** This is the document delivered for the course on 2026-05-27; it describes the code at commit [`eb7c311`](https://github.com/jbeleno/commit-type-classifier/tree/eb7c311). Measuring again found three things in it that do not hold:
+>
+> 1. **The voting ensemble does not beat TF-IDF.** Its 75.0 % came from 200 commits and was compared with a TF-IDF measured on 5,845. On those same 200 commits TF-IDF alone gets 75.5 % and a macro F1 of 0.710. With its weight doubled TF-IDF outvotes the two LLMs together, so they never change an answer ([table](../experiments/models_saved/reports/llm_classify/ensembles.md)).
+> 2. **The weights of the network ensemble were never tuned.** L-BFGS-B stayed at its starting point, 0.25 each, because macro F1 moves in steps. Searched properly on validation, the mix reaches 0.669, slightly above TF-IDF ([table](../experiments/models_saved/reports/comparison.md)).
+> 3. **The split does leak.** 89 % of the test commits belong to projects also present in training. On projects never seen, the TF-IDF model drops from 70.9 % to 67.8 % ([evaluation](evaluation.md)).
+>
+> The current tool is described in the [README](../README.md) and in [architecture.md](architecture.md).
+
 # Introduction
 
 Modern software projects produce thousands of commits whose textual
@@ -565,7 +573,7 @@ p: Prediction = predict(
 | Command | Purpose | Example |
 |---|---|---|
 | `predict-cmd` | Classify a single commit from CLI arguments. | `python -m app.cli predict-cmd --message "fix race condition" --diff "$(cat patch.diff)" --model baseline_tfidf` |
-| `repo-cmd` | Scan the last *N* commits of a local repository. | `python -m app.cli repo-cmd --path /Users/jesus/Desktop/parqueaderos-api --last 50 --model baseline_tfidf` |
+| `repo-cmd` | Scan the last *N* commits of a local repository. | `python -m app.cli repo-cmd --path /path/to/repo --last 50 --model baseline_tfidf` |
 | `batch-cmd` | Run a CSV of *(message, diff)* rows through a chosen model and emit a CSV with predictions. | `python -m app.cli batch-cmd --csv inputs.csv --model codebert --out predictions.csv` |
 | `history-cmd` | List the last *N* persisted predictions. | `python -m app.cli history-cmd --limit 25` |
 | `models-cmd` | Show which models have a trained artefact on disk. | `python -m app.cli models-cmd` |
@@ -1308,7 +1316,7 @@ The exchange below was captured during the field validation of the
 agent against this very repository (the c2-commit-classifier
 working tree):
 
-> **User:** *Classify the last 10 commits of /Users/jesus/Desktop/Inteligencia/c2-commit-classifier.*
+> **User:** *Classify the last 10 commits of /path/to/repo.*
 >
 > **🛠 Tool — classify_repo:**
 > `model='llm:qwen2.5-coder:3b'`,
