@@ -1,8 +1,12 @@
+import json
 import subprocess
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
 
+from commit_type.llm.ollama import Ollama
 from commit_type.model import Model, default_model
 
 
@@ -52,3 +56,57 @@ def repository(tmp_path, monkeypatch) -> Repository:
     folder = tmp_path / "a repository"
     folder.mkdir()
     return Repository(folder)
+
+
+class FakeOllama:
+    """Answers like Ollama with whatever ``replies`` holds, and remembers what it was asked."""
+
+    def __init__(self) -> None:
+        self.names: list[str] = ["small:1b"]
+        self.replies: list[dict] = []
+        self.asked: list[dict] = []
+        fake = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                self._send(200, {"models": [{"name": name} for name in fake.names]})
+
+            def do_POST(self) -> None:
+                size = int(self.headers["Content-Length"])
+                fake.asked.append(json.loads(self.rfile.read(size)))
+                reply = fake.replies.pop(0)
+                if "error" in reply:
+                    self._send(404, reply)
+                else:
+                    self._send(200, {"message": {"role": "assistant", "content": "", **reply}})
+
+            def _send(self, status: int, body: dict) -> None:
+                self.send_response(status)
+                self.end_headers()
+                self.wfile.write(json.dumps(body).encode())
+
+            def log_message(self, *_: object) -> None:
+                pass
+
+        self.server = HTTPServer(("127.0.0.1", 0), Handler)
+        self.host = f"http://127.0.0.1:{self.server.server_port}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    @property
+    def client(self) -> Ollama:
+        return Ollama(self.host)
+
+
+@pytest.fixture
+def ollama(monkeypatch):
+    fake = FakeOllama()
+    monkeypatch.setenv("OLLAMA_HOST", fake.host)
+    yield fake
+    fake.server.shutdown()
+    fake.server.server_close()
+
+
+@pytest.fixture
+def no_ollama(monkeypatch) -> None:
+    # Port 9 discards everything: nothing answers there.
+    monkeypatch.setenv("OLLAMA_HOST", "127.0.0.1:9")
