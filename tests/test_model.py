@@ -63,6 +63,14 @@ def test_it_never_acts_on_a_language_it_did_not_read(model):
     assert not unknown.sure
 
 
+def test_it_never_acts_on_half_a_commit(model):
+    diff = "diff --git a/tests/test_cart.py b/tests/test_cart.py\n+assert cart\n"
+    assert model.suggest("test the cart", diff).sure
+    assert model.learned("", diff).sure
+    assert not model.suggest("", diff).sure
+    assert not model.suggest("test the cart", "").sure
+
+
 def test_the_evidence_is_what_favours_the_answer(tiny):
     found = tiny.suggest("add", "")
     assert found.label == "feat"

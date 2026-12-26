@@ -1,11 +1,12 @@
 import numpy as np
 import pytest
+from sklearn.base import BaseEstimator, ClassifierMixin
 
 from commit_type.labels import LABELS
 from commit_type.model import Model
 from commit_type.training import corpus as source
 from commit_type.training import metrics
-from commit_type.training.candidates import SERVED, as_tokens, candidates
+from commit_type.training.candidates import SERVED, Candidate, as_tokens, candidates, diff_only
 from commit_type.training.reproduce import export, reproduce
 from commit_type.training.rules import by_rule
 from commit_type.training.validation import out_of_fold
@@ -34,6 +35,25 @@ def test_no_project_is_on_both_sides(corpus):
     assert part.groupby("project")["hash"].count().max() > 1
     for project in part["project"].unique():
         assert len(set(folds[part["project"] == project])) == 1
+
+
+def test_a_model_can_be_judged_on_less_than_it_learned_from(corpus):
+    class Told(BaseEstimator, ClassifierMixin):
+        """Right for certain while the message is there, and always `feat` without it."""
+
+        def fit(self, found, types):
+            assert all(any(t.startswith("word:") for t in tokens) for tokens in found[:50])
+            self.classes_ = np.unique(types)
+            return self
+
+        def predict_proba(self, found):
+            told = np.array([any(t.startswith("word:") for t in tokens) for tokens in found])
+            return np.eye(len(self.classes_))[np.where(told, 1, 0)]
+
+    part = corpus[corpus["message"].str.contains("[a-z]")].head(3000)
+    told = Candidate("told", "Told", as_tokens, Told())
+    assert set(out_of_fold(told, part).probability.argmax(axis=1)) == {1}
+    assert set(out_of_fold(told, part, judged_on=diff_only).probability.argmax(axis=1)) == {0}
 
 
 def test_serving_gives_the_same_answers_as_training(corpus):

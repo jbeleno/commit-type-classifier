@@ -94,7 +94,7 @@
     "served": 0.7206
   },
   "seen_projects_accuracy": 0.68053,
-  "diff_only_accuracy": 0.62009,
+  "diff_only_accuracy": 0.61135,
   "calibration_error": 0.00907,
   "types": [
     {

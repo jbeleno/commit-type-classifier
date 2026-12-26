@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -46,10 +47,18 @@ def tune(candidate: Candidate, inputs: Any, types: np.ndarray, projects: np.ndar
 
 
 def out_of_fold(
-    candidate: Candidate, corpus: pd.DataFrame, *, new_projects: bool = True
+    candidate: Candidate,
+    corpus: pd.DataFrame,
+    *,
+    new_projects: bool = True,
+    judged_on: Callable[[pd.DataFrame], Any] | None = None,
 ) -> OutOfFold:
-    """Predict every commit; ``new_projects=False`` shows how much seeing them helps."""
+    """Predict every commit; ``new_projects=False`` shows how much seeing them helps.
+
+    ``judged_on`` shows the finished model something else than what it was trained with.
+    """
     inputs, types = candidate.inputs(corpus), answers(corpus)
+    shown = inputs if judged_on is None else judged_on(corpus)
     projects = corpus["project"].to_numpy()
     if new_projects:
         splitter = StratifiedGroupKFold(OUTER_FOLDS, shuffle=True, random_state=SEED)
@@ -61,7 +70,7 @@ def out_of_fold(
     started = time.perf_counter()
     for number, (train, test) in enumerate(folds):
         model = tune(candidate, _rows(inputs, train), types[train], projects[train])
-        probability[np.ix_(test, model.classes_)] = model.predict_proba(_rows(inputs, test))
+        probability[np.ix_(test, model.classes_)] = model.predict_proba(_rows(shown, test))
         fold[test] = number
     log.info("%s: %.0f s", candidate.label, time.perf_counter() - started)
     return OutOfFold(candidate, probability, fold)

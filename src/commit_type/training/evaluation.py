@@ -89,9 +89,7 @@ def evaluate(corpus: pd.DataFrame) -> Evaluation:
     served = predictions[[c.key for c in contenders].index(SERVED)]
     chosen = served.candidate
     seen = out_of_fold(chosen, corpus, new_projects=False)
-    blind = out_of_fold(
-        Candidate("diff", "Tokens, diff only", diff_only, chosen.estimator, chosen.grid), corpus
-    )
+    blind = out_of_fold(chosen, corpus, judged_on=diff_only)
     results, gain = _compare(predictions, types, projects)
     said = served.probability.argmax(axis=1)
     table = metrics.confusion(types, said)

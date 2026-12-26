@@ -61,7 +61,8 @@ class Model:
         """The type of a commit: by its files when none has code, or by what was learned.
 
         The corpus only has commits that touch code, so the model has nothing to say about
-        a README or a lockfile. Nor is it safe to act on languages it never read.
+        a README or a lockfile. Nor is it safe to act on languages it never read, or on half
+        a commit: the limit was measured with a message and a diff.
         """
         paths = Diff(diff).paths
         by_files = decided_by(paths)
@@ -72,7 +73,8 @@ class Model:
             return Suggestion(by_files, shares, sure, evidence=(reason,))
         learned = self.learned(message, diff)
         familiar = all(f"language:{language(path)}" in self._column for path in paths)
-        return replace(learned, sure=learned.sure and familiar)
+        whole = bool(message.strip() and paths)
+        return replace(learned, sure=learned.sure and familiar and whole)
 
     def learned(self, message: str, diff: str = "") -> Suggestion:
         """What the weights say, whatever the files."""

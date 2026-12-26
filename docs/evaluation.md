@@ -23,7 +23,7 @@ Every commit is judged by a model that never saw its project. Settings are chose
 - Against the first published model, the served one gains 4.7 points of accuracy [3.5 to 5.8]. The published one weighs every type the same, so it finds more of the rare ones (better macro-F1) and is wrong more often.
 - On the task as it was first published, five types and 38,965 commits, the first model gets 67.8% on projects it never saw, not the 70.9% it announced; the served one, 72.1%.
 - With a random split, where the projects of the test are also in training, the served model would show 68.1%. The difference is what it learns about the projects, not about the commits.
-- With the diff alone, before there is a message, it is right 62.0% of the time.
+- With the diff alone, before there is a message, it is right 61.1% of the time, and it never says it is sure.
 
 ## Type by type
 

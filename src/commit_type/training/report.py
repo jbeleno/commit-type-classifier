@@ -58,7 +58,7 @@ def _comparison(evaluation: Evaluation) -> str:
 - Against the first published model, the served one gains {100 * gain.value:.1f} points of accuracy [{100 * gain.low:.1f} to {100 * gain.high:.1f}]. The published one weighs every type the same, so it finds more of the rare ones (better macro-F1) and is wrong more often.
 - On the task as it was first published, five types and {evaluation.first_five.commits:,} commits, the first model gets {evaluation.first_five.published:.1%} on projects it never saw, not the 70.9% it announced; the served one, {evaluation.first_five.served:.1%}.
 - With a random split, where the projects of the test are also in training, the served model would show {evaluation.seen_projects_accuracy:.1%}. The difference is what it learns about the projects, not about the commits.
-- With the diff alone, before there is a message, it is right {evaluation.diff_only_accuracy:.1%} of the time."""
+- With the diff alone, before there is a message, it is right {evaluation.diff_only_accuracy:.1%} of the time, and it never says it is sure."""
 
 
 def _types(evaluation: Evaluation) -> str:
