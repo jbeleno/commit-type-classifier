@@ -29,7 +29,8 @@ def path_in(repository: Path) -> Path:
 
 def install(repository: Path) -> Path:
     hook = path_in(repository)
-    command = f'{shlex.quote(sys.executable)} -m commit_type hook run "$@"'
+    # Isolated: Python would otherwise import a json.py of the repository before its own.
+    command = f'{shlex.quote(sys.executable)} -I -m commit_type hook run "$@"'
     if hook.exists() and _OURS not in hook.read_text(errors="replace"):
         raise HookError(f"{hook} already exists. Add this line to it:\n  {command} || true")
     hook.parent.mkdir(parents=True, exist_ok=True)

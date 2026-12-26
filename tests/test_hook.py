@@ -51,6 +51,17 @@ def test_the_author_always_wins(hooked, message):
     assert hooked.message() == message
 
 
+def test_code_of_the_repository_is_never_run(hooked):
+    hooked.stage("json.py", "raise SystemExit('the hook ran the code being committed')\n")
+    hooked.stage("numpy/__init__.py", "raise SystemExit('and this one')\n")
+    hooked.git("rm", "-q", "--cached", "json.py", "numpy/__init__.py")
+    hooked.stage("go.mod", MODULE)
+    done = hooked.git("commit", "-m", "require a newer Go")
+
+    assert hooked.message() == "chore: require a newer Go"
+    assert "the hook ran" not in done.stderr
+
+
 def test_with_an_editor_the_suggestion_is_a_comment(hooked, monkeypatch):
     write_with_editor(
         hooked, monkeypatch, f'cp "$1" "{hooked.path.parent}/seen"; echo "docs: mine" > "$1"'
