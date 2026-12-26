@@ -38,11 +38,12 @@ def test_an_empty_commit_asks_for_one(app):
 
 def test_a_repository_is_compared(app, repository):
     repository.commit("docs: explain how to install", "README.md", "Install it\n")
+    repository.commit("explain how to run", "README.md", "Run it\n")
     folder = next(t for t in app.text_input if t.label.startswith("Folder"))
     folder.set_value(str(repository.path))
     next(b for b in app.button if b.label == "Compare").click().run()
     assert not app.exception
-    assert app.subheader[0].value == "You agree on 100% of the commits"
+    assert app.subheader[0].value == "You agree on 1 of 1 commits with a type"
 
 
 def test_a_folder_that_is_not_a_repository_is_explained(app, tmp_path):

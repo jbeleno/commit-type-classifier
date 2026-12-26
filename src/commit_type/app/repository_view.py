@@ -37,10 +37,11 @@ def show_repository() -> None:
 
 
 def _show_result(result: Audit) -> None:
-    if result.agreement is None:
-        st.subheader("Your commits have no types to compare with")
+    if result.comparable:
+        agreed = sum(reviewed.agrees for reviewed in result.comparable)
+        st.subheader(f"You agree on {agreed:,} of {len(result.comparable):,} commits with a type")
     else:
-        st.subheader(f"You agree on {result.agreement:.0%} of the commits")
+        st.subheader("Your commits have no types to compare with")
     st.markdown(describe_audit(result).replace("\n", "  \n"))
     if not result.commits:
         return
