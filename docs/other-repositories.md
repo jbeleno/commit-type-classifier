@@ -4,7 +4,7 @@ Written by `uv run commit-type elsewhere`; not edited by hand.
 
 The corpus only has commits that touch code in JavaScript, Python, PHP, Go, Ruby or Java. This is what happens with the latest 600 commits of public repositories that are not in it, which also change documentation, lockfiles and other languages. The type each author declared is hidden from the tool and compared with its answer.
 
-**Left aside until the end.** On these eight, looked at only once, it agrees with the author **67%** of the time; one of its first two answers is right 86%. When it is sure (37% of the commits), it is right **92%**. Those are totals; the repository matters a lot, and in 2 of the eight, answering always its most common type would have agreed more often.
+**Left aside until the end.** On these eight, which had no part in building the tool, it agrees with the author **67%** of the time; one of its first two answers is right 86%. When it is sure (37% of the commits), it is right **92%**. Those are totals; the repository matters a lot, and in 2 of the eight, answering always its most common type would have agreed more often.
 
 | Repository | Commits with a type | Agrees | Always the same | Sure | Right when sure |
 |---|---|---|---|---|---|
@@ -16,6 +16,14 @@ The corpus only has commits that touch code in JavaScript, Python, PHP, Go, Ruby
 | [litestar-org/litestar](https://github.com/litestar-org/litestar/tree/ea155a784108) | 598 | 68% | 37% | 37% | 94% |
 | [open-policy-agent/gatekeeper](https://github.com/open-policy-agent/gatekeeper/tree/6b00df1fee32) | 600 | 76% | 82% | 62% | 99% |
 | [vitest-dev/vitest](https://github.com/vitest-dev/vitest/tree/6dcac14e55bd) | 597 | 64% | 51% | 13% | 91% |
+
+**That total hides two very different things.** Most of the sure answers are for commits without code, which a rule settles. Where there is code the model decides, and there it agrees 54% of the time, about the same as answering each repository's most common type (55%), which you would have to know beforehand; always “fix” gets 48%. It is sure of only 5% of them, and right in 72% of those 139, when the aim is 85%.
+
+| In those eight, what the commit changes and who settles it | Commits with a type | Agrees | Always the same | Sure | Right when sure |
+|---|---|---|---|---|---|
+| Only upkeep, such as lockfiles and CI: a rule | 1,483 | 94% | 94% | 100% | 94% |
+| Only documentation: a rule | 339 | 50% | 82% | 0% | – |
+| Code, alone or with other files: the model | 2,577 | 54% | 55% | 5% | 72% |
 
 **Used to design the tool.** The rules for commits without code came from looking at these, so their figures flatter it a little.
 

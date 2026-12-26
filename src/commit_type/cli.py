@@ -105,12 +105,13 @@ def reproduce(options: argparse.Namespace) -> int:
 
 
 def elsewhere(options: argparse.Namespace) -> int:
-    from commit_type.training import elsewhere as other
+    from commit_type.training import elsewhere_report
     from commit_type.training.corpus import ROOT
+    from commit_type.training.elsewhere import measure
 
     options.folder.mkdir(parents=True, exist_ok=True)
-    found = other.measure(options.folder, default_model())
-    other.write(found, ROOT / "docs", ROOT / "src" / "commit_type")
+    found = measure(options.folder, default_model())
+    elsewhere_report.write(found, ROOT / "docs", ROOT / "src" / "commit_type")
     print(f"Wrote {ROOT / 'docs' / 'other-repositories.md'}")
     return 0
 
@@ -198,7 +199,7 @@ def _parser() -> argparse.ArgumentParser:
     command.set_defaults(run=reproduce)
 
     command = commands.add_parser("elsewhere", help="try the model on sixteen public repositories")
-    command.add_argument("folder", type=Path, help="where to download them, about 150 MB")
+    command.add_argument("folder", type=Path, help="where to download them, about 200 MB")
     command.set_defaults(run=elsewhere)
     return parser
 

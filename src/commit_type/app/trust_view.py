@@ -64,22 +64,32 @@ def show_trust() -> None:
 
 
 def _on_other_repositories(found: list[dict[str, Any]]) -> None:
-    def share(part: str, whole: str) -> float:
-        return sum(one[part] for one in found) / sum(one[whole] for one in found)
+    totals = [one["total"] for one in found]
+    code = [one["parts"]["model"] for one in found]
 
     st.subheader(
-        f"In a new repository, it agrees with the author {share('right', 'known'):.0%} of the time"
+        "In a new repository, it agrees with the author "
+        f"{_share(totals, 'right', 'known'):.0%} of the time"
     )
     st.markdown(
         f"The latest commits of {len(found)} public repositories that were left aside until the "
-        f"end. It is sure of {share('acted', 'typed'):.0%} of the commits, and right in "
-        f"**{share('acted_right', 'acted'):.0%}** of those. It varies a lot:"
+        f"end. It is sure of {_share(totals, 'acted', 'typed'):.0%} of the commits, and right in "
+        f"**{_share(totals, 'acted_right', 'acted'):.0%}** of those, but most only change "
+        "lockfiles, CI or settings, which a rule settles. **Where there is code** it agrees "
+        f"{_share(code, 'right', 'known'):.0%} of the time, and is sure of "
+        f"{_share(code, 'acted', 'typed'):.0%}: right in "
+        f"{_share(code, 'acted_right', 'acted'):.0%} of those."
     )
     rows = pd.DataFrame(
         {
-            "Agrees": [f"{one['right'] / one['known']:.0%}" for one in found],
-            "Right when sure": [f"{one['acted_right'] / one['acted']:.0%}" for one in found],
+            "Agrees": [f"{one['right'] / one['known']:.0%}" for one in totals],
+            "Agrees, with code": [f"{one['right'] / one['known']:.0%}" for one in code],
+            "Right when sure": [f"{one['acted_right'] / one['acted']:.0%}" for one in totals],
         },
         index=pd.Index([one["repository"].partition("/")[2] for one in found], name="Repository"),
     )
     st.table(rows)
+
+
+def _share(counts: list[dict[str, int]], part: str, whole: str) -> float:
+    return sum(one[part] for one in counts) / sum(one[whole] for one in counts)

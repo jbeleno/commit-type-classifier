@@ -3,180 +3,740 @@
     {
       "repository": "charmbracelet/bubbletea",
       "sha": "5fa601554ac54b88b389c6a313866229d1f07bac",
-      "typed": 580,
-      "known": 574,
-      "right": 380,
-      "most_common": 218,
-      "in_first_two": 461,
-      "acted": 205,
-      "acted_right": 195
+      "total": {
+        "typed": 580,
+        "known": 574,
+        "right": 380,
+        "most_common": 218,
+        "fix": 215,
+        "in_first_two": 461,
+        "acted": 205,
+        "acted_right": 195
+      },
+      "parts": {
+        "chore": {
+          "typed": 155,
+          "known": 155,
+          "right": 148,
+          "most_common": 148,
+          "fix": 5,
+          "in_first_two": 153,
+          "acted": 155,
+          "acted_right": 148
+        },
+        "docs": {
+          "typed": 18,
+          "known": 18,
+          "right": 18,
+          "most_common": 18,
+          "fix": 0,
+          "in_first_two": 18,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 407,
+          "known": 401,
+          "right": 214,
+          "most_common": 210,
+          "fix": 210,
+          "in_first_two": 290,
+          "acted": 50,
+          "acted_right": 47
+        }
+      }
     },
     {
       "repository": "cocogitto/cocogitto",
       "sha": "d792717702f520f55fd6d71b162814b1919cea7d",
-      "typed": 600,
-      "known": 586,
-      "right": 329,
-      "most_common": 208,
-      "in_first_two": 444,
-      "acted": 151,
-      "acted_right": 127
+      "total": {
+        "typed": 600,
+        "known": 586,
+        "right": 329,
+        "most_common": 208,
+        "fix": 92,
+        "in_first_two": 444,
+        "acted": 151,
+        "acted_right": 127
+      },
+      "parts": {
+        "chore": {
+          "typed": 150,
+          "known": 146,
+          "right": 126,
+          "most_common": 126,
+          "fix": 8,
+          "in_first_two": 134,
+          "acted": 150,
+          "acted_right": 126
+        },
+        "docs": {
+          "typed": 61,
+          "known": 60,
+          "right": 49,
+          "most_common": 49,
+          "fix": 2,
+          "in_first_two": 58,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 389,
+          "known": 380,
+          "right": 154,
+          "most_common": 114,
+          "fix": 82,
+          "in_first_two": 252,
+          "acted": 1,
+          "acted_right": 1
+        }
+      }
     },
     {
       "repository": "folke/lazy.nvim",
       "sha": "bd97f99410c0297f142a22fed82620876ac78a49",
-      "typed": 598,
-      "known": 571,
-      "right": 266,
-      "most_common": 300,
-      "in_first_two": 511,
-      "acted": 36,
-      "acted_right": 34
+      "total": {
+        "typed": 598,
+        "known": 571,
+        "right": 266,
+        "most_common": 300,
+        "fix": 164,
+        "in_first_two": 511,
+        "acted": 36,
+        "acted_right": 34
+      },
+      "parts": {
+        "chore": {
+          "typed": 36,
+          "known": 36,
+          "right": 34,
+          "most_common": 34,
+          "fix": 1,
+          "in_first_two": 35,
+          "acted": 36,
+          "acted_right": 34
+        },
+        "docs": {
+          "typed": 126,
+          "known": 126,
+          "right": 9,
+          "most_common": 116,
+          "fix": 1,
+          "in_first_two": 125,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 436,
+          "known": 409,
+          "right": 223,
+          "most_common": 162,
+          "fix": 162,
+          "in_first_two": 351,
+          "acted": 0,
+          "acted_right": 0
+        }
+      }
     },
     {
       "repository": "go-kratos/kratos",
       "sha": "2ccf471139c3725af6c8fb71b7aef30ff119e148",
-      "typed": 494,
-      "known": 471,
-      "right": 351,
-      "most_common": 196,
-      "in_first_two": 418,
-      "acted": 212,
-      "acted_right": 199
+      "total": {
+        "typed": 494,
+        "known": 471,
+        "right": 351,
+        "most_common": 196,
+        "fix": 146,
+        "in_first_two": 418,
+        "acted": 212,
+        "acted_right": 199
+      },
+      "parts": {
+        "chore": {
+          "typed": 173,
+          "known": 173,
+          "right": 165,
+          "most_common": 165,
+          "fix": 4,
+          "in_first_two": 169,
+          "acted": 173,
+          "acted_right": 165
+        },
+        "docs": {
+          "typed": 7,
+          "known": 7,
+          "right": 4,
+          "most_common": 4,
+          "fix": 1,
+          "in_first_two": 6,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 314,
+          "known": 291,
+          "right": 182,
+          "most_common": 141,
+          "fix": 141,
+          "in_first_two": 243,
+          "acted": 39,
+          "acted_right": 34
+        }
+      }
     },
     {
       "repository": "googleapis/release-please",
       "sha": "709df69c70609f7125b44a868e6a0298f512f054",
-      "typed": 594,
-      "known": 594,
-      "right": 445,
-      "most_common": 283,
-      "in_first_two": 516,
-      "acted": 241,
-      "acted_right": 218
+      "total": {
+        "typed": 594,
+        "known": 594,
+        "right": 445,
+        "most_common": 283,
+        "fix": 167,
+        "in_first_two": 516,
+        "acted": 241,
+        "acted_right": 218
+      },
+      "parts": {
+        "chore": {
+          "typed": 233,
+          "known": 233,
+          "right": 210,
+          "most_common": 210,
+          "fix": 20,
+          "in_first_two": 230,
+          "acted": 233,
+          "acted_right": 210
+        },
+        "docs": {
+          "typed": 36,
+          "known": 36,
+          "right": 34,
+          "most_common": 34,
+          "fix": 1,
+          "in_first_two": 35,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 325,
+          "known": 325,
+          "right": 201,
+          "most_common": 146,
+          "fix": 146,
+          "in_first_two": 251,
+          "acted": 8,
+          "acted_right": 8
+        }
+      }
     },
     {
       "repository": "langchain-ai/langgraph",
       "sha": "b792412387b682fae4e5468f39e197d6bafccd52",
-      "typed": 507,
-      "known": 490,
-      "right": 364,
-      "most_common": 271,
-      "in_first_two": 430,
-      "acted": 260,
-      "acted_right": 248
+      "total": {
+        "typed": 507,
+        "known": 490,
+        "right": 364,
+        "most_common": 271,
+        "fix": 130,
+        "in_first_two": 430,
+        "acted": 260,
+        "acted_right": 248
+      },
+      "parts": {
+        "chore": {
+          "typed": 237,
+          "known": 237,
+          "right": 229,
+          "most_common": 229,
+          "fix": 8,
+          "in_first_two": 237,
+          "acted": 237,
+          "acted_right": 229
+        },
+        "docs": {
+          "typed": 5,
+          "known": 5,
+          "right": 4,
+          "most_common": 4,
+          "fix": 0,
+          "in_first_two": 5,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 265,
+          "known": 248,
+          "right": 131,
+          "most_common": 122,
+          "fix": 122,
+          "in_first_two": 188,
+          "acted": 23,
+          "acted_right": 19
+        }
+      }
     },
     {
       "repository": "orhun/git-cliff",
       "sha": "39ddd9234954db36a1eedcba2233392c1d07b619",
-      "typed": 598,
-      "known": 586,
-      "right": 397,
-      "most_common": 276,
-      "in_first_two": 488,
-      "acted": 288,
-      "acted_right": 238
+      "total": {
+        "typed": 598,
+        "known": 586,
+        "right": 397,
+        "most_common": 276,
+        "fix": 96,
+        "in_first_two": 488,
+        "acted": 288,
+        "acted_right": 238
+      },
+      "parts": {
+        "chore": {
+          "typed": 287,
+          "known": 283,
+          "right": 237,
+          "most_common": 237,
+          "fix": 29,
+          "in_first_two": 266,
+          "acted": 287,
+          "acted_right": 237
+        },
+        "docs": {
+          "typed": 60,
+          "known": 60,
+          "right": 59,
+          "most_common": 59,
+          "fix": 0,
+          "in_first_two": 60,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 251,
+          "known": 243,
+          "right": 101,
+          "most_common": 81,
+          "fix": 67,
+          "in_first_two": 162,
+          "acted": 1,
+          "acted_right": 1
+        }
+      }
     },
     {
       "repository": "vuejs/pinia",
       "sha": "963a3cf4ec8b32ab792c4434b909b0d3afa35a43",
-      "typed": 562,
-      "known": 554,
-      "right": 379,
-      "most_common": 219,
-      "in_first_two": 477,
-      "acted": 144,
-      "acted_right": 120
+      "total": {
+        "typed": 562,
+        "known": 554,
+        "right": 379,
+        "most_common": 219,
+        "fix": 64,
+        "in_first_two": 477,
+        "acted": 144,
+        "acted_right": 120
+      },
+      "parts": {
+        "chore": {
+          "typed": 127,
+          "known": 127,
+          "right": 111,
+          "most_common": 111,
+          "fix": 6,
+          "in_first_two": 117,
+          "acted": 127,
+          "acted_right": 111
+        },
+        "docs": {
+          "typed": 166,
+          "known": 165,
+          "right": 139,
+          "most_common": 139,
+          "fix": 0,
+          "in_first_two": 165,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 269,
+          "known": 262,
+          "right": 129,
+          "most_common": 82,
+          "fix": 58,
+          "in_first_two": 195,
+          "acted": 17,
+          "acted_right": 9
+        }
+      }
     }
   ],
   "fresh": [
     {
       "repository": "GoogleCloudPlatform/cloud-sql-proxy",
       "sha": "f3f4283a67fd9b0428137716ffddd8f8e16b2093",
-      "typed": 361,
-      "known": 361,
-      "right": 198,
-      "most_common": 215,
-      "in_first_two": 316,
-      "acted": 126,
-      "acted_right": 84
+      "total": {
+        "typed": 361,
+        "known": 361,
+        "right": 198,
+        "most_common": 215,
+        "fix": 81,
+        "in_first_two": 316,
+        "acted": 126,
+        "acted_right": 84
+      },
+      "parts": {
+        "chore": {
+          "typed": 122,
+          "known": 122,
+          "right": 81,
+          "most_common": 81,
+          "fix": 36,
+          "in_first_two": 117,
+          "acted": 122,
+          "acted_right": 81
+        },
+        "docs": {
+          "typed": 66,
+          "known": 66,
+          "right": 19,
+          "most_common": 47,
+          "fix": 0,
+          "in_first_two": 66,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 173,
+          "known": 173,
+          "right": 98,
+          "most_common": 87,
+          "fix": 45,
+          "in_first_two": 133,
+          "acted": 4,
+          "acted_right": 3
+        }
+      }
     },
     {
       "repository": "conventional-changelog/commitlint",
       "sha": "0d6e3c12db7b05cc3526aab53f5692554a6fe660",
-      "typed": 578,
-      "known": 576,
-      "right": 512,
-      "most_common": 462,
-      "in_first_two": 548,
-      "acted": 459,
-      "acted_right": 444
+      "total": {
+        "typed": 578,
+        "known": 576,
+        "right": 512,
+        "most_common": 462,
+        "fix": 61,
+        "in_first_two": 548,
+        "acted": 459,
+        "acted_right": 444
+      },
+      "parts": {
+        "chore": {
+          "typed": 457,
+          "known": 457,
+          "right": 442,
+          "most_common": 442,
+          "fix": 11,
+          "in_first_two": 453,
+          "acted": 457,
+          "acted_right": 442
+        },
+        "docs": {
+          "typed": 18,
+          "known": 18,
+          "right": 18,
+          "most_common": 18,
+          "fix": 0,
+          "in_first_two": 18,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 103,
+          "known": 101,
+          "right": 52,
+          "most_common": 50,
+          "fix": 50,
+          "in_first_two": 77,
+          "acted": 2,
+          "acted_right": 2
+        }
+      }
     },
     {
       "repository": "googleapis/python-storage",
       "sha": "ab4997ce0f7b85947e84b226bd0edf6d714a946a",
-      "typed": 543,
-      "known": 543,
-      "right": 315,
-      "most_common": 297,
-      "in_first_two": 428,
-      "acted": 155,
-      "acted_right": 147
+      "total": {
+        "typed": 543,
+        "known": 543,
+        "right": 315,
+        "most_common": 297,
+        "fix": 81,
+        "in_first_two": 428,
+        "acted": 155,
+        "acted_right": 147
+      },
+      "parts": {
+        "chore": {
+          "typed": 133,
+          "known": 133,
+          "right": 132,
+          "most_common": 132,
+          "fix": 1,
+          "in_first_two": 133,
+          "acted": 133,
+          "acted_right": 132
+        },
+        "docs": {
+          "typed": 17,
+          "known": 17,
+          "right": 11,
+          "most_common": 11,
+          "fix": 0,
+          "in_first_two": 16,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 393,
+          "known": 393,
+          "right": 172,
+          "most_common": 160,
+          "fix": 80,
+          "in_first_two": 279,
+          "acted": 22,
+          "acted_right": 15
+        }
+      }
     },
     {
       "repository": "iamkun/dayjs",
       "sha": "5dbb6d880be9b4e86d34e5d8272776db3374f70b",
-      "typed": 585,
-      "known": 585,
-      "right": 360,
-      "most_common": 314,
-      "in_first_two": 548,
-      "acted": 160,
-      "acted_right": 135
+      "total": {
+        "typed": 585,
+        "known": 585,
+        "right": 360,
+        "most_common": 314,
+        "fix": 314,
+        "in_first_two": 548,
+        "acted": 160,
+        "acted_right": 135
+      },
+      "parts": {
+        "chore": {
+          "typed": 101,
+          "known": 101,
+          "right": 98,
+          "most_common": 98,
+          "fix": 2,
+          "in_first_two": 100,
+          "acted": 101,
+          "acted_right": 98
+        },
+        "docs": {
+          "typed": 104,
+          "known": 104,
+          "right": 12,
+          "most_common": 91,
+          "fix": 1,
+          "in_first_two": 103,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 380,
+          "known": 380,
+          "right": 250,
+          "most_common": 311,
+          "fix": 311,
+          "in_first_two": 345,
+          "acted": 59,
+          "acted_right": 37
+        }
+      }
     },
     {
       "repository": "jdx/mise",
       "sha": "0390ac454c75d81dcb838089254506834998da1c",
-      "typed": 537,
-      "known": 528,
-      "right": 322,
-      "most_common": 246,
-      "in_first_two": 400,
-      "acted": 53,
-      "acted_right": 42
+      "total": {
+        "typed": 537,
+        "known": 528,
+        "right": 322,
+        "most_common": 246,
+        "fix": 246,
+        "in_first_two": 400,
+        "acted": 53,
+        "acted_right": 42
+      },
+      "parts": {
+        "chore": {
+          "typed": 53,
+          "known": 53,
+          "right": 42,
+          "most_common": 42,
+          "fix": 8,
+          "in_first_two": 50,
+          "acted": 53,
+          "acted_right": 42
+        },
+        "docs": {
+          "typed": 17,
+          "known": 17,
+          "right": 17,
+          "most_common": 17,
+          "fix": 0,
+          "in_first_two": 17,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 467,
+          "known": 458,
+          "right": 263,
+          "most_common": 238,
+          "fix": 238,
+          "in_first_two": 333,
+          "acted": 0,
+          "acted_right": 0
+        }
+      }
     },
     {
       "repository": "litestar-org/litestar",
       "sha": "ea155a784108f680690ed0fdc3e123490832c144",
-      "typed": 598,
-      "known": 586,
-      "right": 400,
-      "most_common": 216,
-      "in_first_two": 461,
-      "acted": 219,
-      "acted_right": 205
+      "total": {
+        "typed": 598,
+        "known": 586,
+        "right": 400,
+        "most_common": 216,
+        "fix": 163,
+        "in_first_two": 461,
+        "acted": 219,
+        "acted_right": 205
+      },
+      "parts": {
+        "chore": {
+          "typed": 181,
+          "known": 181,
+          "right": 175,
+          "most_common": 175,
+          "fix": 4,
+          "in_first_two": 179,
+          "acted": 181,
+          "acted_right": 175
+        },
+        "docs": {
+          "typed": 50,
+          "known": 49,
+          "right": 45,
+          "most_common": 45,
+          "fix": 4,
+          "in_first_two": 45,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 367,
+          "known": 356,
+          "right": 180,
+          "most_common": 155,
+          "fix": 155,
+          "in_first_two": 237,
+          "acted": 38,
+          "acted_right": 30
+        }
+      }
     },
     {
       "repository": "open-policy-agent/gatekeeper",
       "sha": "6b00df1fee32b78f5c9360c5d75a476d95063ab9",
-      "typed": 600,
-      "known": 598,
-      "right": 456,
-      "most_common": 490,
-      "in_first_two": 523,
-      "acted": 374,
-      "acted_right": 369
+      "total": {
+        "typed": 600,
+        "known": 598,
+        "right": 456,
+        "most_common": 490,
+        "fix": 66,
+        "in_first_two": 523,
+        "acted": 374,
+        "acted_right": 369
+      },
+      "parts": {
+        "chore": {
+          "typed": 371,
+          "known": 371,
+          "right": 366,
+          "most_common": 366,
+          "fix": 5,
+          "in_first_two": 371,
+          "acted": 371,
+          "acted_right": 366
+        },
+        "docs": {
+          "typed": 23,
+          "known": 23,
+          "right": 12,
+          "most_common": 12,
+          "fix": 1,
+          "in_first_two": 22,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 206,
+          "known": 204,
+          "right": 78,
+          "most_common": 114,
+          "fix": 60,
+          "in_first_two": 130,
+          "acted": 3,
+          "acted_right": 3
+        }
+      }
     },
     {
       "repository": "vitest-dev/vitest",
       "sha": "6dcac14e55bd7143081a03f0d3fedf1c67d515e3",
-      "typed": 597,
-      "known": 565,
-      "right": 361,
-      "most_common": 287,
-      "in_first_two": 489,
-      "acted": 76,
-      "acted_right": 69
+      "total": {
+        "typed": 597,
+        "known": 565,
+        "right": 361,
+        "most_common": 287,
+        "fix": 287,
+        "in_first_two": 489,
+        "acted": 76,
+        "acted_right": 69
+      },
+      "parts": {
+        "chore": {
+          "typed": 65,
+          "known": 65,
+          "right": 59,
+          "most_common": 59,
+          "fix": 6,
+          "in_first_two": 65,
+          "acted": 65,
+          "acted_right": 59
+        },
+        "docs": {
+          "typed": 44,
+          "known": 44,
+          "right": 36,
+          "most_common": 36,
+          "fix": 0,
+          "in_first_two": 44,
+          "acted": 0,
+          "acted_right": 0
+        },
+        "model": {
+          "typed": 488,
+          "known": 456,
+          "right": 266,
+          "most_common": 281,
+          "fix": 281,
+          "in_first_two": 380,
+          "acted": 11,
+          "acted_right": 10
+        }
+      }
     }
   ]
 }

@@ -1,5 +1,5 @@
 from commit_type.labels import LABELS
-from commit_type.training import elsewhere
+from commit_type.training import elsewhere, elsewhere_report
 
 
 def test_a_repository_is_measured_with_its_own_history(repository, model, monkeypatch):
@@ -10,6 +10,8 @@ def test_a_repository_is_measured_with_its_own_history(repository, model, monkey
         ("perf: cache it", "go.sum"),
         ("fix: bump", "go.work.lock"),
         ("docs: explain", "guide.md"),
+        ("fix: handle the empty cart", "cart.zig"),
+        ("feat: handle the empty cart", "cart.nim"),
         ("explain", "README.md"),
     ):
         repository.commit(message, name, bump)
@@ -21,20 +23,27 @@ def test_a_repository_is_measured_with_its_own_history(repository, model, monkey
     found = elsewhere.measure(repository.path.parent, model)
 
     assert found["fresh"] == found["design"]
-    assert found["fresh"][0] == elsewhere.Found(
-        "ada/shop",
-        sha,
-        typed=5,
-        known=4,
-        right=3,
+    [one] = found["fresh"]
+    assert (one.repository, one.sha) == ("ada/shop", sha)
+    assert one.total == elsewhere.Counts(
+        typed=7,
+        known=6,
+        right=4,
         most_common=2,
-        in_first_two=4,
+        fix=2,
+        in_first_two=6,
         acted=4,
         acted_right=2,
     )
-    text = elsewhere.render(found)
-    assert "agrees with the author **75%**" in text
-    assert "| 5 | 75% | 50% | 80% | 50% |" in text
+    assert {name: part.typed for name, part in one.parts.items()} == {
+        "chore": 4,
+        "docs": 1,
+        "model": 2,
+    }
+    text = elsewhere_report.render(found)
+    assert "agrees with the author **67%**" in text
+    assert "| 7 | 67% | 33% | 57% | 50% |" in text
+    assert "the model | 2 | 50% | 50% | 0% | – |" in text
 
     shares = elsewhere.usual_types(repository.path.parent)
     assert shares["docs"]["docs"] == 1

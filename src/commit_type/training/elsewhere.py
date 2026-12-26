@@ -8,11 +8,9 @@ other half were left aside and measured once, at the end.
 
 from __future__ import annotations
 
-import json
 import subprocess
 from collections import Counter
-from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 
 from commit_type.audit import Reviewed, audit
@@ -23,6 +21,8 @@ from commit_type.labels import LABELS, read_declared
 from commit_type.model import Model
 
 LAST = 600
+# Who settles the type: a rule, when no file has code, or the model.
+PARTS = ("chore", "docs", "model")
 
 DESIGN = {
     "charmbracelet/bubbletea": "5fa601554ac54b88b389c6a313866229d1f07bac",
@@ -47,18 +47,27 @@ FRESH = {
 
 
 @dataclass(frozen=True)
-class Found:
+class Counts:
     """``typed`` commits declare any type; ``known`` ones, a type the tool can answer."""
 
-    repository: str
-    sha: str
     typed: int
     known: int
     right: int
     most_common: int
+    fix: int
     in_first_two: int
     acted: int
     acted_right: int
+
+
+@dataclass(frozen=True)
+class Found:
+    """One repository, whole and by what settles the answer: a rule about files or the model."""
+
+    repository: str
+    sha: str
+    total: Counts
+    parts: dict[str, Counts]
 
 
 def measure(folder: Path, model: Model) -> dict[str, list[Found]]:
@@ -86,74 +95,26 @@ def usual_types(folder: Path) -> dict[str, dict[str, float]]:
     }
 
 
-def write(found: dict[str, list[Found]], docs: Path, package: Path) -> None:
-    figures = {name: [asdict(one) for one in group] for name, group in found.items()}
-    (package / "elsewhere.json").write_text(json.dumps(figures, indent=2) + "\n", "utf-8")
-    (docs / "other-repositories.md").write_text(render(found), "utf-8")
-
-
-def render(found: dict[str, list[Found]]) -> str:
-    fresh, design = found["fresh"], found["design"]
-    return f"""# On other repositories
-
-Written by `uv run commit-type elsewhere`; not edited by hand.
-
-The corpus only has commits that touch code in JavaScript, Python, PHP, Go, Ruby or Java. This is what happens with the latest {LAST} commits of public repositories that are not in it, which also change documentation, lockfiles and other languages. The type each author declared is hidden from the tool and compared with its answer.
-
-**Left aside until the end.** On these eight, looked at only once, it agrees with the author **{_share(fresh, "right", "known"):.0%}** of the time; one of its first two answers is right {_share(fresh, "in_first_two", "known"):.0%}. When it is sure ({_share(fresh, "acted", "typed"):.0%} of the commits), it is right **{_share(fresh, "acted_right", "acted"):.0%}**. Those are totals; the repository matters a lot, and in {_beaten(fresh)} of the eight, answering always its most common type would have agreed more often.
-
-{_table(fresh)}
-
-**Used to design the tool.** The rules for commits without code came from looking at these, so their figures flatter it a little.
-
-{_table(design)}
-
-- *Agrees*: of the commits whose type it can answer. `build` and `ci` count as `chore`.
-- *Always the same*: what answering that repository's most common type would get.
-- *Sure*: share of all the commits with a type where the hook would write it by itself. *Right when sure* counts as mistakes the types it never answers, such as `perf`.
-"""
-
-
-def _table(group: list[Found]) -> str:
-    rows = "\n".join(
-        f"| [{one.repository}](https://github.com/{one.repository}/tree/{one.sha[:12]}) "
-        f"| {one.typed} | {one.right / one.known:.0%} | {one.most_common / one.known:.0%} "
-        f"| {one.acted / one.typed:.0%} | {one.acted_right / max(one.acted, 1):.0%} |"
-        for one in group
-    )
-    head = (
-        "| Repository | Commits with a type | Agrees | Always the same | Sure | Right when sure |"
-    )
-    return f"{head}\n|---|---|---|---|---|---|\n{rows}"
-
-
-def _beaten(group: list[Found]) -> int:
-    return sum(one.most_common > one.right for one in group)
-
-
-def _share(group: list[Found], part: str, whole: str) -> float:
-    return sum(getattr(one, part) for one in group) / sum(getattr(one, whole) for one in group)
-
-
 def _measure_one(repository: str, sha: str, folder: Path, model: Model) -> Found:
     reviewed = _review(repository, sha, folder, model)
+    parts: dict[str, list[Reviewed]] = {part: [] for part in PARTS}
+    for one in reviewed:
+        parts[decided_by(Diff(one.commit.diff).paths) or "model"].append(one)
+    return Found(repository, sha, _count(reviewed), {k: _count(v) for k, v in parts.items()})
+
+
+def _count(reviewed: list[Reviewed]) -> Counts:
     known = [one for one in reviewed if one.comparable]
-
-    def count(rows: list[Reviewed], test: Callable[[Reviewed], bool]) -> int:
-        return sum(map(test, rows))
-
-    return Found(
-        repository=repository,
-        sha=sha,
+    declared = Counter(one.expected for one in known)
+    return Counts(
         typed=len(reviewed),
         known=len(known),
-        right=count(known, lambda one: one.agrees),
-        most_common=Counter(one.expected for one in known).most_common(1)[0][1],
-        in_first_two=count(
-            known, lambda one: one.agrees or one.expected == one.suggestion.runner_up
-        ),
-        acted=count(reviewed, lambda one: one.suggestion.sure),
-        acted_right=count(reviewed, lambda one: one.suggestion.sure and one.agrees),
+        right=sum(one.agrees for one in known),
+        most_common=max(declared.values(), default=0),
+        fix=declared["fix"],
+        in_first_two=sum(one.agrees or one.expected == one.suggestion.runner_up for one in known),
+        acted=sum(one.suggestion.sure for one in reviewed),
+        acted_right=sum(one.suggestion.sure and one.agrees for one in reviewed),
     )
 
 

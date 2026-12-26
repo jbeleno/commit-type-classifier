@@ -78,4 +78,4 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "src/commit_type/training/report.py" = ["E501"]
-"src/commit_type/training/elsewhere.py" = ["E501"]
+"src/commit_type/training/elsewhere_report.py" = ["E501"]

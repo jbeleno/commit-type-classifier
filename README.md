@@ -44,9 +44,10 @@ The hook adds a tenth of a second. It never changes a type you wrote, leaves mer
 | Measured on | Right | Always the same answer |
 |---|---|---|
 | Eight public repositories, left aside until the end | **67%**, and 86% in its first two | 58% |
+| Their commits with code, where no rule helps | 54% | 55% |
 | 44,063 commits with code, in projects it never saw | **65.3%** [63.4 to 66.9] | 55.4% |
 
-When it is sure it writes the type by itself: it is in 37% of the commits of those eight repositories, and right in 92% of them. It ranges from 67% to 99% by repository, so run `commit-type audit` on yours before installing the hook. It takes most `feat` and `refactor` for a `fix`.
+When it is sure it writes the type by itself: it is in 37% of the commits of those eight repositories, and right in 92% of them. **Nine out of ten of those only change lockfiles, CI or settings, which a rule settles.** With code it is sure of 5%, and right in 72% of those, below the 85% it aims for. So expect it to write `chore` for you and to suggest the rest; it takes most `feat` and `refactor` for a `fix`. It varies a lot by repository: run `commit-type audit` on yours before installing the hook.
 
 Details, with intervals and where it fails: [evaluation](docs/evaluation.md), [other repositories](docs/other-repositories.md) and [model card](docs/model-card.md).
 
@@ -57,7 +58,7 @@ Details, with intervals and where it fails: [evaluation](docs/evaluation.md), [o
 ```bash
 ./check.sh                         # everything that has to pass: lint, types, tests and coverage
 uv run commit-type reproduce       # trains, evaluates and writes model and report; about 10 minutes
-uv run commit-type elsewhere /tmp/repositories   # the sixteen repositories; downloads 150 MB
+uv run commit-type elsewhere /tmp/repositories   # the sixteen repositories; downloads 200 MB
 ```
 
 [How it is organised and why](docs/architecture.md). The four networks and five LLMs that were compared before choosing are in [`experiments/`](experiments/README.md).
