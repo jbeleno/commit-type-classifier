@@ -1,6 +1,41 @@
 # C2 — Commit Classifier + LLM Generator + Agentic Chat
 
-> **Submission / Entrega**
+[![CI](https://github.com/jbeleno/commit-type-classifier/actions/workflows/ci.yml/badge.svg)](https://github.com/jbeleno/commit-type-classifier/actions/workflows/ci.yml)
+
+Reads a Git commit (message + diff) and says what kind it is: `feat`, `fix`, `docs`, `refactor`
+or `test`. It can also write the message from the diff with a local LLM. Everything runs on your machine.
+
+## Quick start
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), `make` and about 3 GB of
+disk on macOS (more on Linux, where PyTorch brings CUDA). uv downloads the right Python by itself.
+
+```bash
+git clone https://github.com/jbeleno/commit-type-classifier.git
+cd commit-type-classifier
+make install           # dependencies, pinned by uv.lock
+make train-baseline    # about 3 minutes on a laptop CPU; the dataset is already in the repo
+uv run python -m app.cli predict -m "handle empty cart on checkout"
+```
+
+You should see something like `fix (67.88%)  via baseline_tfidf`. From there:
+
+```bash
+make app                                                  # web app on http://localhost:8501
+uv run python -m app.cli repo --path ~/my-repo --last 50  # classify a repository's history
+uv run python -m app.cli models                           # which models are ready to use
+make test
+```
+
+| If you see | Do this |
+|---|---|
+| `FileNotFoundError: …baseline_tfidf.joblib` | The weights are not in the repo: run `make train-baseline` |
+| `—` next to a model in `app.cli models` | It has not been trained yet; see [Training everything](#training-everything) |
+| The Chat and Generate tabs do not answer | They need [Ollama](https://ollama.com) running, with the models pulled |
+
+## Submission
+
+> **Course deliverables**
 >
 > | File | Direct link |
 > |---|---|
@@ -154,13 +189,14 @@ Full architecture in
 - [x] Separated training vs inference scripts
 - [x] SQLite-backed history of predictions (3-table schema)
 
-## Setup
+## Training everything
+
+The transformers want a GPU, or patience. After `make install`:
 
 ```bash
-uv sync --extra dev                       # creates .venv and installs deps
 source .venv/bin/activate
 
-# data
+# data (only to rebuild it: the splits are already in the repo)
 python -m src.data.download --sample 1000000
 python -m src.data.preprocess
 python -m src.data.split
@@ -186,8 +222,8 @@ ollama pull deepseek-coder:1.3b
 python -m scripts.llm_sweep --n 50      # full sweep
 
 # apps
-streamlit run app/streamlit_app.py      # GUI (5 tabs)
-python -m app.cli --help                # CLI: predict | generate | repo | batch | history
+streamlit run app/streamlit_app.py      # GUI (6 tabs)
+python -m app.cli --help                # CLI: predict | generate | repo | batch | models | history
 ```
 
 ## Layout
@@ -204,5 +240,5 @@ models_saved/                    # serialized classifiers + probs + reports
 models_saved/reports/llm/        # per-(model, strategy) LLM evaluations
 db/history.sqlite                # prediction history (local)
 docs/                            # English documentation, diagrams, slides
-tests/                           # pytest suites (26 tests)
+tests/                           # pytest suites (27 tests)
 ```
