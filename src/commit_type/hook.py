@@ -10,6 +10,7 @@ import shlex
 import sys
 from pathlib import Path
 
+from commit_type.amending import amending
 from commit_type.git import GitError, run, staged_diff
 from commit_type.model import Model, Suggestion
 
@@ -19,8 +20,6 @@ _OURS = "# Installed by commit-type"
 _LEAVE_ALONE = {"merge", "squash", "commit"}
 # While one of these exists, git is joining or replaying commits that already have a message.
 _REPLAYING = ("rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD", "MERGE_HEAD")
-# Git does not tell the hook that it is amending, and what is staged is then only a part.
-_UNLESS_AMENDING = 'ps -ww -o args= -p "$PPID" 2>/dev/null | grep -q -e --amend ||'
 # Beginnings with a meaning of their own: rebase looks for "fixup!", and some teams write
 # "deps:", "net/http:" or an emoji.
 _TAKEN = re.compile(
@@ -40,8 +39,7 @@ def path_in(repository: Path) -> Path:
 def install(repository: Path) -> Path:
     hook = path_in(repository)
     # Isolated: Python would otherwise import a json.py of the repository before its own.
-    run_hook = f'{shlex.quote(sys.executable)} -I -m commit_type hook run "$@"'
-    command = f"{_UNLESS_AMENDING} {run_hook} || true"
+    command = f'{shlex.quote(sys.executable)} -I -m commit_type hook run "$@" || true'
     if hook.exists() and _OURS not in hook.read_text(errors="replace"):
         raise HookError(f"{hook} already exists. Add this line to it:\n  {command}")
     hook.parent.mkdir(parents=True, exist_ok=True)
@@ -72,11 +70,15 @@ def prepare(repository: Path, message_file: Path, source: str, model: Model) -> 
     written = _written(content, _comment_mark(repository))
     if _TAKEN.match(written):
         return None
+    amends = amending() if source == "message" else False
+    # If the message talks about it, that may be all there is: suggest, but do not write.
+    if amends and "--amend" not in content:
+        return None
     diff = staged_diff(repository)
     if not diff.strip() and not written:
         return None
     suggestion = model.suggest(written, diff)
-    if not (suggestion.sure and written and source == "message"):
+    if not (suggestion.sure and written and source == "message" and amends is False):
         return f"maybe {summary(suggestion)}; your message stays as you write it"
     content = f"{suggestion.label}: {content.lstrip()}"
     message_file.write_text(content, encoding="utf-8", errors="surrogateescape")

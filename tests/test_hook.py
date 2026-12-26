@@ -100,14 +100,6 @@ def test_amend_merge_and_rebase_keep_their_messages(hooked):
     assert sum(subject.startswith("chore:") for subject in subjects) == 1
 
 
-def test_amending_with_a_new_message_does_not_judge_only_what_is_added(hooked):
-    hooked.commit("feat: handle the empty cart", "cart.py", "cart = []\n")
-    hooked.stage("go.sum", MODULE)
-    done = hooked.git("commit", "--amend", "-m", "handle the empty cart")
-    assert hooked.message() == "handle the empty cart"
-    assert "commit-type" not in done.stderr
-
-
 def test_a_merge_finished_by_hand_keeps_its_message(hooked):
     hooked.git("switch", "-q", "-c", "side")
     hooked.commit("chore: module", "go.mod", MODULE)

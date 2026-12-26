@@ -43,7 +43,7 @@ Without the demo, `uv tool install .` only brings NumPy. To remove it all, `uv t
 | `commit-type audit ~/shop --last 200` | Compares its answers with the types your team wrote: whether to trust it *in that repository* |
 | `commit-type write` | Drafts the whole message with a local model of [Ollama](https://ollama.com). The type is still chosen by the classifier |
 
-The hook adds a tenth of a second. Its suggestions never go into your message, nor does it change a type you wrote. It leaves merges, rebases and `--amend` alone, does not touch a hook you already have, and if it fails the commit goes on as if it were not there.
+The hook adds a tenth of a second. Its suggestions never go into your message, nor does it change a type you wrote. It leaves merges, rebases and `--amend` alone, and only suggests where it cannot tell whether a commit is an `--amend`. It does not touch a hook you already have, and if it fails the commit goes on as if it were not there.
 
 ## How right it is
 
