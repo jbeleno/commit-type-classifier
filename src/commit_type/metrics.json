@@ -1,0 +1,579 @@
+{
+  "commits": 44063,
+  "projects": 7064,
+  "models": [
+    {
+      "key": "majority",
+      "label": "Always “fix”",
+      "accuracy": {
+        "value": 0.5538,
+        "low": 0.53176,
+        "high": 0.57385
+      },
+      "macro_f1": {
+        "value": 0.11881,
+        "low": 0.11572,
+        "high": 0.12154
+      },
+      "log_loss": 1.38092,
+      "top_two": 0.6695
+    },
+    {
+      "key": "rule",
+      "label": "Files and first verb",
+      "accuracy": {
+        "value": 0.61408,
+        "low": 0.59468,
+        "high": 0.63186
+      },
+      "macro_f1": {
+        "value": 0.30434,
+        "low": 0.29178,
+        "high": 0.31625
+      },
+      "log_loss": 1.14233,
+      "top_two": 0.78297
+    },
+    {
+      "key": "message",
+      "label": "Tokens, message only",
+      "accuracy": {
+        "value": 0.61784,
+        "low": 0.59917,
+        "high": 0.63315
+      },
+      "macro_f1": {
+        "value": 0.41197,
+        "low": 0.40006,
+        "high": 0.42373
+      },
+      "log_loss": 1.08025,
+      "top_two": 0.79892
+    },
+    {
+      "key": "published",
+      "label": "First published model",
+      "accuracy": {
+        "value": 0.60615,
+        "low": 0.59279,
+        "high": 0.61907
+      },
+      "macro_f1": {
+        "value": 0.53725,
+        "low": 0.52468,
+        "high": 0.54896
+      },
+      "log_loss": 1.08152,
+      "top_two": 0.81554
+    },
+    {
+      "key": "tokens",
+      "label": "Tokens, message and diff",
+      "accuracy": {
+        "value": 0.65279,
+        "low": 0.63415,
+        "high": 0.66877
+      },
+      "macro_f1": {
+        "value": 0.48304,
+        "low": 0.47097,
+        "high": 0.49529
+      },
+      "log_loss": 0.94414,
+      "top_two": 0.84956
+    }
+  ],
+  "gain_over_published": {
+    "value": 0.04664,
+    "low": 0.03539,
+    "high": 0.05758
+  },
+  "first_five": {
+    "commits": 38965,
+    "published": 0.67792,
+    "served": 0.7206
+  },
+  "seen_projects_accuracy": 0.68053,
+  "diff_only_accuracy": 0.62009,
+  "calibration_error": 0.00907,
+  "types": [
+    {
+      "label": "feat",
+      "commits": 4502,
+      "precision": 0.54983,
+      "recall": 0.24633,
+      "f1": 0.34024
+    },
+    {
+      "label": "fix",
+      "commits": 24402,
+      "precision": 0.67504,
+      "recall": 0.90525,
+      "f1": 0.77338
+    },
+    {
+      "label": "docs",
+      "commits": 1635,
+      "precision": 0.66469,
+      "recall": 0.41101,
+      "f1": 0.50794
+    },
+    {
+      "label": "refactor",
+      "commits": 4327,
+      "precision": 0.52554,
+      "recall": 0.18073,
+      "f1": 0.26896
+    },
+    {
+      "label": "test",
+      "commits": 4099,
+      "precision": 0.63612,
+      "recall": 0.68236,
+      "f1": 0.65843
+    },
+    {
+      "label": "chore",
+      "commits": 5098,
+      "precision": 0.54163,
+      "recall": 0.25775,
+      "f1": 0.34928
+    }
+  ],
+  "confusion": [
+    [
+      1109,
+      3002,
+      31,
+      105,
+      101,
+      154
+    ],
+    [
+      500,
+      22090,
+      132,
+      340,
+      793,
+      547
+    ],
+    [
+      66,
+      764,
+      672,
+      23,
+      18,
+      92
+    ],
+    [
+      164,
+      3011,
+      37,
+      782,
+      185,
+      148
+    ],
+    [
+      26,
+      1060,
+      6,
+      39,
+      2797,
+      171
+    ],
+    [
+      152,
+      2797,
+      133,
+      199,
+      503,
+      1314
+    ]
+  ],
+  "groups": [
+    {
+      "kind": "Lines changed",
+      "name": "1–2",
+      "commits": 16125,
+      "accuracy": 0.67312,
+      "always_most_common": 0.60285
+    },
+    {
+      "kind": "Lines changed",
+      "name": "3–5",
+      "commits": 12337,
+      "accuracy": 0.64659,
+      "always_most_common": 0.56464
+    },
+    {
+      "kind": "Lines changed",
+      "name": "6–10",
+      "commits": 9821,
+      "accuracy": 0.64006,
+      "always_most_common": 0.53793
+    },
+    {
+      "kind": "Lines changed",
+      "name": "11+",
+      "commits": 5780,
+      "accuracy": 0.63097,
+      "always_most_common": 0.42076
+    },
+    {
+      "kind": "Words in the message",
+      "name": "1–4",
+      "commits": 8873,
+      "accuracy": 0.55877,
+      "always_most_common": 0.43176
+    },
+    {
+      "kind": "Words in the message",
+      "name": "5–8",
+      "commits": 20445,
+      "accuracy": 0.65263,
+      "always_most_common": 0.55388
+    },
+    {
+      "kind": "Words in the message",
+      "name": "9+",
+      "commits": 14745,
+      "accuracy": 0.7096,
+      "always_most_common": 0.62713
+    },
+    {
+      "kind": "Language",
+      "name": "CHANGELOG",
+      "commits": 2,
+      "accuracy": 1.0,
+      "always_most_common": 1.0
+    },
+    {
+      "kind": "Language",
+      "name": "ChangeLog",
+      "commits": 1,
+      "accuracy": 1.0,
+      "always_most_common": 1.0
+    },
+    {
+      "kind": "Language",
+      "name": "Gemfile",
+      "commits": 1,
+      "accuracy": 0.0,
+      "always_most_common": 1.0
+    },
+    {
+      "kind": "Language",
+      "name": "LICENSE",
+      "commits": 1,
+      "accuracy": 0.0,
+      "always_most_common": 1.0
+    },
+    {
+      "kind": "Language",
+      "name": "Makefile",
+      "commits": 1,
+      "accuracy": 0.0,
+      "always_most_common": 1.0
+    },
+    {
+      "kind": "Language",
+      "name": "VERSION",
+      "commits": 2,
+      "accuracy": 1.0,
+      "always_most_common": 0.5
+    },
+    {
+      "kind": "Language",
+      "name": "cfg",
+      "commits": 1,
+      "accuracy": 1.0,
+      "always_most_common": 1.0
+    },
+    {
+      "kind": "Language",
+      "name": "console",
+      "commits": 1,
+      "accuracy": 1.0,
+      "always_most_common": 1.0
+    },
+    {
+      "kind": "Language",
+      "name": "eslintrc",
+      "commits": 2,
+      "accuracy": 1.0,
+      "always_most_common": 0.5
+    },
+    {
+      "kind": "Language",
+      "name": "gitignore",
+      "commits": 1,
+      "accuracy": 0.0,
+      "always_most_common": 1.0
+    },
+    {
+      "kind": "Language",
+      "name": "go",
+      "commits": 3108,
+      "accuracy": 0.67117,
+      "always_most_common": 0.5148
+    },
+    {
+      "kind": "Language",
+      "name": "in",
+      "commits": 3,
+      "accuracy": 0.33333,
+      "always_most_common": 0.66667
+    },
+    {
+      "kind": "Language",
+      "name": "java",
+      "commits": 1282,
+      "accuracy": 0.63885,
+      "always_most_common": 0.6053
+    },
+    {
+      "kind": "Language",
+      "name": "js",
+      "commits": 27974,
+      "accuracy": 0.63723,
+      "always_most_common": 0.53893
+    },
+    {
+      "kind": "Language",
+      "name": "json",
+      "commits": 11,
+      "accuracy": 0.54545,
+      "always_most_common": 0.54545
+    },
+    {
+      "kind": "Language",
+      "name": "lock",
+      "commits": 1,
+      "accuracy": 1.0,
+      "always_most_common": 1.0
+    },
+    {
+      "kind": "Language",
+      "name": "md",
+      "commits": 12,
+      "accuracy": 0.58333,
+      "always_most_common": 0.58333
+    },
+    {
+      "kind": "Language",
+      "name": "options",
+      "commits": 1,
+      "accuracy": 1.0,
+      "always_most_common": 1.0
+    },
+    {
+      "kind": "Language",
+      "name": "php",
+      "commits": 3858,
+      "accuracy": 0.70451,
+      "always_most_common": 0.65837
+    },
+    {
+      "kind": "Language",
+      "name": "py",
+      "commits": 6397,
+      "accuracy": 0.68219,
+      "always_most_common": 0.5723
+    },
+    {
+      "kind": "Language",
+      "name": "rb",
+      "commits": 1393,
+      "accuracy": 0.65901,
+      "always_most_common": 0.51902
+    },
+    {
+      "kind": "Language",
+      "name": "rst",
+      "commits": 6,
+      "accuracy": 0.83333,
+      "always_most_common": 0.83333
+    },
+    {
+      "kind": "Language",
+      "name": "ts",
+      "commits": 2,
+      "accuracy": 0.5,
+      "always_most_common": 0.5
+    },
+    {
+      "kind": "Language",
+      "name": "yml",
+      "commits": 2,
+      "accuracy": 1.0,
+      "always_most_common": 1.0
+    }
+  ],
+  "acting": {
+    "threshold": 0.7621,
+    "share": 0.33436,
+    "precision": 0.85013
+  },
+  "curve": [
+    [
+      0.02499,
+      0.94732
+    ],
+    [
+      0.04997,
+      0.93642
+    ],
+    [
+      0.07498,
+      0.92797
+    ],
+    [
+      0.09997,
+      0.92191
+    ],
+    [
+      0.12498,
+      0.91248
+    ],
+    [
+      0.14997,
+      0.90466
+    ],
+    [
+      0.17498,
+      0.89676
+    ],
+    [
+      0.19999,
+      0.8914
+    ],
+    [
+      0.22497,
+      0.8855
+    ],
+    [
+      0.24998,
+      0.87699
+    ],
+    [
+      0.27497,
+      0.86687
+    ],
+    [
+      0.29998,
+      0.86261
+    ],
+    [
+      0.32499,
+      0.85321
+    ],
+    [
+      0.34998,
+      0.84502
+    ],
+    [
+      0.37499,
+      0.83671
+    ],
+    [
+      0.39997,
+      0.83097
+    ],
+    [
+      0.42498,
+      0.82393
+    ],
+    [
+      0.44999,
+      0.81622
+    ],
+    [
+      0.47498,
+      0.80845
+    ],
+    [
+      0.49999,
+      0.80196
+    ],
+    [
+      0.52498,
+      0.79384
+    ],
+    [
+      0.54999,
+      0.78563
+    ],
+    [
+      0.57497,
+      0.77794
+    ],
+    [
+      0.59998,
+      0.77108
+    ],
+    [
+      0.62499,
+      0.76332
+    ],
+    [
+      0.64998,
+      0.75625
+    ],
+    [
+      0.67499,
+      0.74891
+    ],
+    [
+      0.69998,
+      0.74172
+    ],
+    [
+      0.72498,
+      0.73445
+    ],
+    [
+      0.74999,
+      0.72648
+    ],
+    [
+      0.77498,
+      0.71884
+    ],
+    [
+      0.79999,
+      0.71243
+    ],
+    [
+      0.82498,
+      0.70449
+    ],
+    [
+      0.84999,
+      0.69703
+    ],
+    [
+      0.875,
+      0.69049
+    ],
+    [
+      0.89998,
+      0.68323
+    ],
+    [
+      0.92499,
+      0.67614
+    ],
+    [
+      0.94998,
+      0.66903
+    ],
+    [
+      0.97499,
+      0.66123
+    ],
+    [
+      1.0,
+      0.65279
+    ]
+  ]
+}

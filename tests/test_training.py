@@ -1,0 +1,108 @@
+import numpy as np
+import pytest
+
+from commit_type.labels import LABELS
+from commit_type.model import Model
+from commit_type.training import corpus as source
+from commit_type.training import metrics
+from commit_type.training.candidates import SERVED, as_tokens, candidates
+from commit_type.training.reproduce import export, reproduce
+from commit_type.training.rules import by_rule
+from commit_type.training.validation import out_of_fold
+
+
+@pytest.fixture(scope="module")
+def corpus():
+    return source.load()
+
+
+def test_the_corpus_has_no_repeated_commits(corpus):
+    assert not corpus["hash"].duplicated().any()
+    assert set(corpus["label"]) == set(LABELS)
+
+
+def test_another_file_is_not_taken_for_the_corpus(tmp_path):
+    (tmp_path / "commits.parquet").write_bytes(b"something else")
+    with pytest.raises(ValueError, match="not the published corpus"):
+        source.load(tmp_path / "commits.parquet")
+
+
+def test_no_project_is_on_both_sides(corpus):
+    part = corpus.head(3000)
+    simple = next(candidate for candidate in candidates() if candidate.key == "rule")
+    folds = out_of_fold(simple, part).fold
+    assert part.groupby("project")["hash"].count().max() > 1
+    for project in part["project"].unique():
+        assert len(set(folds[part["project"] == project])) == 1
+
+
+def test_serving_gives_the_same_answers_as_training(corpus):
+    part = corpus.sample(2000, random_state=0)
+    served = next(candidate for candidate in candidates() if candidate.key == SERVED)
+    pipeline = served.estimator.fit(as_tokens(part), source.answers(part))
+    model = export(pipeline, 0.5, {})
+
+    some = corpus.iloc[5000:5100]
+    expected = pipeline.predict_proba(as_tokens(some))
+    found = [
+        list(model.learned(message, diff).probabilities.values())
+        for message, diff in zip(some["message"], some["diff"], strict=True)
+    ]
+    assert np.allclose(found, expected, atol=1e-9)
+
+
+@pytest.mark.parametrize(
+    ("tokens", "label"),
+    [
+        (["first:add", "docs:all"], "docs"),
+        (["first:add", "tests:all"], "test"),
+        (["first:add", "tests:none"], "feat"),
+        (["first:rename"], "refactor"),
+        (["first:handle"], "fix"),
+        ([], "fix"),
+    ],
+)
+def test_the_rule_anyone_would_try(tokens, label):
+    assert by_rule(tokens) == label
+
+
+def test_figures_match_a_hand_count():
+    types = np.array([0, 0, 1, 1])
+    said = np.array([0, 1, 1, 1])
+    table = metrics.confusion(types, said)
+    assert metrics.accuracy(table) == 0.75
+    assert metrics.f1_by_type(table)[:2] == pytest.approx([2 / 3, 0.8])
+    probability = np.array([[0.6, 0.4, 0, 0, 0, 0], [0.4, 0.5, 0.1, 0, 0, 0]])
+    assert metrics.top_two(np.array([1, 2]), probability) == 0.5
+
+
+def test_the_interval_is_wider_when_commits_come_in_groups():
+    right = np.repeat([0.0, 1.0] * 10, 50)
+
+    def share(weights):
+        return np.array([right @ weights / weights.sum()])
+
+    [grouped] = metrics.by_project(share, np.repeat(np.arange(20), 50))
+    [alone] = metrics.by_project(share, np.arange(1000))
+    assert grouped.value == alone.value == 0.5
+    assert grouped.high - grouped.low > 3 * (alone.high - alone.low)
+
+
+def test_the_limit_to_act_gives_the_precision_asked_for():
+    sureness = np.array([0.9, 0.8, 0.7, 0.6])
+    right = np.array([True, True, False, False])
+    assert metrics.threshold_for(right, sureness, 1.0) == 0.8
+    assert metrics.threshold_for(~right, sureness, 1.0) == 1.0
+
+
+def test_reproduce_writes_the_model_and_the_report(tmp_path):
+    reproduce(tmp_path, sample=1500)
+
+    assert Model.load(tmp_path / "model.npz").suggest("add login", "").label
+    report = (tmp_path / "docs" / "evaluation.md").read_text()
+    assert "First published model" in report
+    assert (tmp_path / "metrics.json").exists()
+    assert {path.name for path in (tmp_path / "docs" / "img").iterdir()} == {
+        "comparison.svg",
+        "coverage.svg",
+    }
