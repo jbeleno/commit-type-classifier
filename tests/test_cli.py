@@ -156,16 +156,27 @@ def answers(port: int, within: float) -> bool:
     return False
 
 
-def test_closing_the_demo_frees_the_port():
+def test_the_demo_opens_without_questions_and_frees_its_port(tmp_path):
     with socket.socket() as free:
         free.bind(("127.0.0.1", 0))
         port = free.getsockname()[1]
     command = [sys.executable, "-m", "commit_type", "demo", "--port", str(port)]
-    environment = os.environ | {"STREAMLIT_SERVER_HEADLESS": "true"}
-    server = subprocess.Popen(command, env=environment, stdout=subprocess.DEVNULL)
-    try:
-        assert answers(port, within=30)
-    finally:
-        server.terminate()
-        server.wait(timeout=10)
+    for opener in ("open", "xdg-open"):
+        (tmp_path / opener).write_text("#!/bin/sh\n")
+        (tmp_path / opener).chmod(0o755)
+    # Someone who never used Streamlit, and no browser popping up during the tests.
+    environment = os.environ | {"HOME": str(tmp_path), "PATH": f"{tmp_path}:{os.environ['PATH']}"}
+    with (tmp_path / "said").open("w+") as said:
+        server = subprocess.Popen(
+            command, env=environment, stdin=subprocess.DEVNULL, stdout=said, cwd=tmp_path
+        )
+        try:
+            assert answers(port, within=30)
+        finally:
+            server.terminate()
+            server.wait(timeout=10)
+        said.seek(0)
+        text = said.read()
+    assert f"http://localhost:{port}" in text
+    assert "Email" not in text
     assert not answers(port, within=0.5)

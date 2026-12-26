@@ -26,6 +26,7 @@ def run(port: int) -> None:
         raise ValueError("the demo needs its extra packages: uv tool install '.[demo]'")
     from streamlit.web import cli
 
+    print(f"The demo is at http://localhost:{port} (Ctrl+C to close it)", flush=True)
     # In this same process: closing the command has to free the port.
     cli.main(arguments(port), prog_name="commit-type demo")
 
@@ -37,6 +38,9 @@ def arguments(port: int) -> list[str]:
         "server.address": "localhost",
         "browser.gatherUsageStats": "false",
         "client.toolbarMode": "viewer",
+        # Streamlit would ask for an email before the first launch, and advertise on the page.
+        "server.showEmailPrompt": "false",
+        "logger.hideWelcomeMessage": "true",
     }
     return [
         "run",
