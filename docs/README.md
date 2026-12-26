@@ -3,6 +3,7 @@
 **The tool as it is today**
 
 - [evaluation.md](evaluation.md): what it gets right and wrong, on projects it never saw
+- [other-repositories.md](other-repositories.md): the same, on sixteen public repositories
 - [model-card.md](model-card.md): data, licence, intended use and limits
 - [architecture.md](architecture.md): how the code is organised and why
 
