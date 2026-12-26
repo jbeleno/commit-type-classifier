@@ -19,7 +19,7 @@ _REPLAYING = ("rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD")
 # Beginnings with a meaning of their own: rebase looks for "fixup!", and some teams write
 # "deps:", "net/http:" or an emoji.
 _TAKEN = re.compile(
-    r"""(fixup|squash|amend)!\ |Revert\ "|[^\w\n]*[\w./-]+(\([^)\n]*\))?!?\ *:""", re.X
+    r"""(fixup|squash|amend)!\ |Revert\ "|[^\w\n]*+[\w./-]++(\([^)\n]*\))?!?\ *:""", re.X
 )
 
 

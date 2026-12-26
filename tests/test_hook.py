@@ -1,5 +1,6 @@
 """The hook, installed in real repositories and called by the real ``git commit``."""
 
+import time
 from dataclasses import replace
 
 import pytest
@@ -91,6 +92,14 @@ def test_any_other_prefix_is_respected(hooked, message):
     hooked.stage("go.mod", MODULE)
     hooked.git("commit", "-m", message)
     assert hooked.message() == message
+
+
+def test_a_long_rule_of_dashes_is_read_at_once(repository, model):
+    file = repository.path / "message"
+    file.write_text("-" * 200_000 + "\nhandle the empty cart\n")
+    started = time.monotonic()
+    hook.prepare(repository.path, file, "message", model)
+    assert time.monotonic() - started < 5
 
 
 @pytest.mark.parametrize("cleanup", ["scissors", "whitespace", "verbatim"])
