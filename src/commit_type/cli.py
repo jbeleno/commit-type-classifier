@@ -29,11 +29,12 @@ def main(arguments: list[str] | None = None) -> int:
 
 
 def suggest(options: argparse.Namespace) -> int:
-    only_message = options.message and not options.diff and not is_repository(options.repository)
+    message = options.message.strip()
+    only_message = message and not options.diff and not is_repository(options.repository)
     diff = "" if only_message else _read_diff(options)
-    if not diff.strip() and not options.message:
+    if not diff.strip() and not message:
         raise ValueError("nothing is staged and there is no message. Use git add, -m or --diff")
-    suggestion = default_model().suggest(options.message, diff)
+    suggestion = default_model().suggest(message, diff)
     if options.json:
         print(json.dumps(_as_dict(suggestion), indent=2))
         return 0
@@ -118,7 +119,7 @@ def _read_diff(options: argparse.Namespace) -> str:
     if options.diff is None:
         return staged_diff(options.repository)
     if options.diff == "-":
-        return sys.stdin.read()
+        return sys.stdin.buffer.read().decode(errors="replace")
     return Path(options.diff).read_text(encoding="utf-8", errors="replace")
 
 
@@ -188,7 +189,7 @@ def _parser() -> argparse.ArgumentParser:
     command.set_defaults(run=write)
 
     command = commands.add_parser("demo", help="open the web demo")
-    command.add_argument("--port", type=int, default=8501)
+    command.add_argument("--port", type=_port, default=8501)
     command.set_defaults(run=demo)
 
     command = commands.add_parser("reproduce", help="train, evaluate and write model and report")
@@ -210,4 +211,11 @@ def _positive(text: str) -> int:
     number = int(text)
     if number < 1:
         raise argparse.ArgumentTypeError("must be 1 or more")
+    return number
+
+
+def _port(text: str) -> int:
+    number = _positive(text)
+    if number > 65_535:
+        raise argparse.ArgumentTypeError("must be 65535 or less")
     return number

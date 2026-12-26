@@ -62,6 +62,8 @@ def staged_diff(repository: Path) -> str:
 
 def history(repository: Path, last: int) -> list[Commit]:
     """The latest commits, newest first, leaving merges out."""
+    if not run(repository, "rev-list", "--all", "--max-count=1").strip():
+        raise GitError("this repository has no commits yet")
     return list(_parse(*_log(repository, last)))
 
 

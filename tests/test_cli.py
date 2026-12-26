@@ -38,6 +38,23 @@ def test_nothing_to_look_at_is_explained(repository, capsys):
     assert "nothing is staged" in capsys.readouterr().err
 
 
+def test_a_blank_message_is_no_message(repository, capsys):
+    assert main(["suggest", "-m", "  ", "--repository", str(repository.path)]) == 2
+    assert "nothing is staged" in capsys.readouterr().err
+
+
+def test_a_diff_that_is_not_text_is_still_read(repository):
+    command = [sys.executable, "-m", "commit_type", "suggest", "--diff", "-"]
+    diff = DOCS.encode() + b"+ca\xf1on\n"
+    done = subprocess.run(command, cwd=repository.path, input=diff, capture_output=True, check=True)
+    assert done.stdout.startswith(b"docs (")
+
+
+def test_a_repository_without_commits_is_explained(repository, capsys):
+    assert main(["audit", str(repository.path)]) == 2
+    assert capsys.readouterr().err == "commit-type: this repository has no commits yet\n"
+
+
 def test_audit_marks_the_disagreements(repository, capsys):
     repository.commit("docs: explain how to install", "README.md", "Install it\n")
     repository.commit("test: explain how to run", "README.md", "Run it\n")
@@ -92,6 +109,13 @@ def test_impossible_limits_are_rejected(number, capsys):
     with pytest.raises(SystemExit):
         main(["audit", "--last", number])
     assert "--last" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("port", ["0", "70000", "http"])
+def test_a_port_that_does_not_exist_is_rejected(port, capsys):
+    with pytest.raises(SystemExit):
+        main(["demo", "--port", port])
+    assert "--port" in capsys.readouterr().err
 
 
 def test_write_uses_the_first_model_there_is(ollama, repository, capsys):
