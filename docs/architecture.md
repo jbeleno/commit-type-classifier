@@ -30,6 +30,6 @@ flowchart LR
 - **Training and serving share the code that reads a commit.** `diff.py`, `files.py` and `features.py` are the only place where a commit becomes tokens, so both see the same thing. A test trains with scikit-learn and checks that `model.py` gives the same probabilities.
 - **The classifier decides the type, the LLM only writes.** In the course experiments the best LLM put the right type 36 % of the time when writing the message, so `llm/write.py` asks it only for the words and puts the type of the classifier.
 - **The rules come first only where the model has nothing to say.** The corpus has no commits without code, so `files.py` settles those with only documentation or only upkeep files.
-- **The hook never stops a commit.** Any failure leaves the message as it was, and it only writes when the model is sure; otherwise it adds a comment that Git discards.
+- **The hook never stops a commit.** Any failure leaves the message as it was, and it only writes when the model is sure; otherwise it says what it thinks, or leaves it in a comment that Git discards.
 
 `training/` and `app/` load pandas, scikit-learn and Streamlit, and are optional extras. [`experiments/`](../experiments/README.md) keeps the networks and LLM tests of the course with their own environment; nothing in `src/` imports it.

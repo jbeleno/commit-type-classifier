@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **What it is** | Multinomial logistic regression on TF-IDF of words, paths and changed lines. 0.8 MB, runs on NumPy |
-| **Input** | Commit message, without its type, and unified diff. Either can be missing |
+| **Input** | Commit message, without its type, and unified diff. Either can be missing, but with code it is only sure when it has both |
 | **Output** | Share of each of `feat`, `fix`, `docs`, `refactor`, `test` and `chore`, whether it is sure, and what weighed most |
 | **Trained with** | 44,063 commits from 7,064 public projects ([CommitBench](https://huggingface.co/datasets/Maxscha/commitbench), CC BY-NC 4.0) |
 | **Reproduce** | `uv run commit-type reproduce`. Fixed seeds; the corpus is checked against its SHA-256 |
