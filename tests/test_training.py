@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pytest
 from sklearn.base import BaseEstimator, ClassifierMixin
@@ -7,9 +9,10 @@ from commit_type.model import Model
 from commit_type.training import corpus as source
 from commit_type.training import metrics
 from commit_type.training.candidates import SERVED, Candidate, as_tokens, candidates, diff_only
+from commit_type.training.evaluation import _acting
 from commit_type.training.reproduce import export, reproduce
 from commit_type.training.rules import by_rule
-from commit_type.training.validation import out_of_fold
+from commit_type.training.validation import OutOfFold, out_of_fold, tune
 
 
 @pytest.fixture(scope="module")
@@ -35,6 +38,48 @@ def test_no_project_is_on_both_sides(corpus):
     assert part.groupby("project")["hash"].count().max() > 1
     for project in part["project"].unique():
         assert len(set(folds[part["project"] == project])) == 1
+
+
+class Neighbour(BaseEstimator, ClassifierMixin):
+    """Right for the projects it was trained with; for others, only if it is told to be fair."""
+
+    def __init__(self, fair=False):
+        self.fair = fair
+
+    def fit(self, projects, types):
+        self.classes_ = np.unique(types)
+        self.known_ = dict(zip(projects, types, strict=True))
+        return self
+
+    def predict_proba(self, projects):
+        size = len(self.classes_)
+        lost = np.full(size, 1 / size) if self.fair else np.eye(size)[0]
+        return np.array(
+            [np.eye(size)[self.known_[p]] if p in self.known_ else lost for p in projects]
+        )
+
+
+def test_no_commit_is_judged_by_a_model_that_saw_its_project(corpus):
+    neighbour = Candidate("n", "N", lambda part: part["project"].to_numpy(), Neighbour(fair=True))
+    found = out_of_fold(neighbour, corpus.head(3000))
+    assert np.allclose(found.probability, 1 / len(LABELS))
+
+
+def test_settings_are_chosen_on_projects_left_aside():
+    projects = np.repeat(np.arange(60), 5)
+    types = projects % 2
+    neighbour = Candidate("neighbour", "Neighbour", as_tokens, Neighbour(), {"fair": [False, True]})
+    assert tune(neighbour, projects, types, projects).fair
+
+
+def test_the_limit_to_act_comes_from_other_projects():
+    types = np.zeros(200, dtype=np.int64)
+    fold = np.repeat([0, 1], 100)
+    probability = np.zeros((200, len(LABELS)))
+    # Just as sure in both halves, but always right in the first and wrong in the second.
+    probability[fold == 0, 0] = probability[fold == 1, 1] = 0.9
+    acting = _acting(OutOfFold(candidates()[0], probability, fold), types)
+    assert (acting.share, acting.precision) == (0.5, 0)
 
 
 def test_a_model_can_be_judged_on_less_than_it_learned_from(corpus):
@@ -121,7 +166,9 @@ def test_reproduce_writes_the_model_and_the_report(tmp_path):
     assert Model.load(tmp_path / "model.npz").suggest("add login", "").label
     report = (tmp_path / "docs" / "evaluation.md").read_text()
     assert "First published model" in report
-    assert (tmp_path / "metrics.json").exists()
+    figures = json.loads((tmp_path / "metrics.json").read_text())
+    upkeep = next(kind for kind in figures["types"] if kind["label"] == "chore")
+    assert figures["first_five"]["commits"] == figures["commits"] - upkeep["commits"]
     assert {path.name for path in (tmp_path / "docs" / "img").iterdir()} == {
         "comparison.svg",
         "coverage.svg",
