@@ -23,7 +23,7 @@ Every commit is judged by a model that never saw its project. Settings are chose
 - Against the first published model, the served one gains 4.7 points of accuracy [3.5 to 5.8]. The published one weighs every type the same, so it finds more of the rare ones (better macro-F1) and is wrong more often.
 - On the task as it was first published, five types and 38,965 commits, the first model gets 67.8% on projects it never saw, not the 70.9% it announced; the served one, 72.1%.
 - With a random split, where the projects of the test are also in training, the served model would show 68.1%. The difference is what it learns about the projects, not about the commits.
-- With the diff alone, before there is a message, it is right 61.1% of the time, and it never says it is sure.
+- With the diff alone, before there is a message, it is right 61.1% of the time.
 
 ## Type by type
 
@@ -49,9 +49,9 @@ What it says (columns) for each type declared by the author (rows):
 | `test` | 1% | 26% | 0% | 1% | 68% | 4% |
 | `chore` | 3% | 55% | 3% | 4% | 10% | 26% |
 
-## When it acts by itself
+## Could it act by itself?
 
-For commits with code, the hook writes the type only when the model is sure, which means a probability of 76% or more. That limit aims to be right 85% of the time, which is a choice. Measured with limits chosen on other folds, it acts on 33% of the commits and is right on 85.0% of them.
+With code, the hook only suggests. This is what it would get if it wrote the type from some probability on. To be right 85% of the time, which is a choice, the limit is 76%: with limits chosen on other folds, 33% of the commits reach it, and it is right on 85.0% of them. In [other repositories](other-repositories.md) that limit is not enough, and that is why it does not write.
 
 ![Right answers against commits answered](img/coverage.svg)
 

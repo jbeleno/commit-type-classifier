@@ -46,7 +46,7 @@ class Group:
 
 @dataclass(frozen=True)
 class Acting:
-    """What happens when the tool only acts from ``threshold``, measured on folds left aside."""
+    """What a tool that acted from ``threshold`` would get, measured on folds left aside."""
 
     threshold: float
     share: float

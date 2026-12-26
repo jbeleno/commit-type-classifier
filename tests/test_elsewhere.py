@@ -48,3 +48,27 @@ def test_a_repository_is_measured_with_its_own_history(repository, model, monkey
     shares = elsewhere.usual_types(repository.path.parent)
     assert shares["docs"]["docs"] == 1
     assert shares["chore"] == dict.fromkeys(LABELS, 0) | {"chore": 2 / 3, "fix": 1 / 3}
+
+
+def test_the_limit_of_the_corpus_is_counted_without_acting_on_it(repository, model, monkeypatch):
+    for message, name in (
+        ("test: add tests for the cart", "tests/test_cart.py"),
+        ("fix: add tests for the shop", "tests/test_shop.py"),
+        # Out: a language it never read, half a commit, and a rule.
+        ("test: add tests for the cart", "tests/test_cart.rs"),
+        ("test:", "tests/test_page.py"),
+        ("ci: add tests for the cart", "go.sum"),
+    ):
+        repository.commit(message, name, "assert cart\n")
+    repository.path.rename(repository.path.parent / "ada__shop")
+    monkeypatch.setattr(elsewhere, "DESIGN", {"ada/shop": "a" * 40})
+    monkeypatch.setattr(elsewhere, "FRESH", {"ada/shop": "a" * 40})
+
+    found = elsewhere.measure(repository.path.parent, model)
+
+    [one] = found["fresh"]
+    assert (one.over_limit, one.over_limit_right) == (2, 1)
+    assert (one.total.acted, one.parts["model"].acted) == (1, 0)
+    assert "right in 50% of those 2. So with code the hook only suggests." in (
+        elsewhere_report.render(found)
+    )

@@ -10,8 +10,8 @@
         "most_common": 218,
         "fix": 215,
         "in_first_two": 461,
-        "acted": 205,
-        "acted_right": 195
+        "acted": 155,
+        "acted_right": 148
       },
       "parts": {
         "chore": {
@@ -41,10 +41,12 @@
           "most_common": 210,
           "fix": 210,
           "in_first_two": 290,
-          "acted": 50,
-          "acted_right": 47
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 50,
+      "over_limit_right": 47
     },
     {
       "repository": "cocogitto/cocogitto",
@@ -56,8 +58,8 @@
         "most_common": 208,
         "fix": 92,
         "in_first_two": 444,
-        "acted": 151,
-        "acted_right": 127
+        "acted": 150,
+        "acted_right": 126
       },
       "parts": {
         "chore": {
@@ -87,10 +89,12 @@
           "most_common": 114,
           "fix": 82,
           "in_first_two": 252,
-          "acted": 1,
-          "acted_right": 1
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 1,
+      "over_limit_right": 1
     },
     {
       "repository": "folke/lazy.nvim",
@@ -136,7 +140,9 @@
           "acted": 0,
           "acted_right": 0
         }
-      }
+      },
+      "over_limit": 0,
+      "over_limit_right": 0
     },
     {
       "repository": "go-kratos/kratos",
@@ -148,8 +154,8 @@
         "most_common": 196,
         "fix": 146,
         "in_first_two": 418,
-        "acted": 212,
-        "acted_right": 199
+        "acted": 173,
+        "acted_right": 165
       },
       "parts": {
         "chore": {
@@ -179,10 +185,12 @@
           "most_common": 141,
           "fix": 141,
           "in_first_two": 243,
-          "acted": 39,
-          "acted_right": 34
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 39,
+      "over_limit_right": 34
     },
     {
       "repository": "googleapis/release-please",
@@ -194,8 +202,8 @@
         "most_common": 283,
         "fix": 167,
         "in_first_two": 516,
-        "acted": 241,
-        "acted_right": 218
+        "acted": 233,
+        "acted_right": 210
       },
       "parts": {
         "chore": {
@@ -225,10 +233,12 @@
           "most_common": 146,
           "fix": 146,
           "in_first_two": 251,
-          "acted": 8,
-          "acted_right": 8
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 8,
+      "over_limit_right": 8
     },
     {
       "repository": "langchain-ai/langgraph",
@@ -240,8 +250,8 @@
         "most_common": 271,
         "fix": 130,
         "in_first_two": 430,
-        "acted": 260,
-        "acted_right": 248
+        "acted": 237,
+        "acted_right": 229
       },
       "parts": {
         "chore": {
@@ -271,10 +281,12 @@
           "most_common": 122,
           "fix": 122,
           "in_first_two": 188,
-          "acted": 23,
-          "acted_right": 19
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 23,
+      "over_limit_right": 19
     },
     {
       "repository": "orhun/git-cliff",
@@ -286,8 +298,8 @@
         "most_common": 276,
         "fix": 96,
         "in_first_two": 488,
-        "acted": 288,
-        "acted_right": 238
+        "acted": 287,
+        "acted_right": 237
       },
       "parts": {
         "chore": {
@@ -317,10 +329,12 @@
           "most_common": 81,
           "fix": 67,
           "in_first_two": 162,
-          "acted": 1,
-          "acted_right": 1
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 1,
+      "over_limit_right": 1
     },
     {
       "repository": "vuejs/pinia",
@@ -332,8 +346,8 @@
         "most_common": 219,
         "fix": 64,
         "in_first_two": 477,
-        "acted": 144,
-        "acted_right": 120
+        "acted": 127,
+        "acted_right": 111
       },
       "parts": {
         "chore": {
@@ -363,10 +377,12 @@
           "most_common": 82,
           "fix": 58,
           "in_first_two": 195,
-          "acted": 17,
-          "acted_right": 9
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 17,
+      "over_limit_right": 9
     }
   ],
   "fresh": [
@@ -380,8 +396,8 @@
         "most_common": 215,
         "fix": 81,
         "in_first_two": 316,
-        "acted": 126,
-        "acted_right": 84
+        "acted": 122,
+        "acted_right": 81
       },
       "parts": {
         "chore": {
@@ -411,10 +427,12 @@
           "most_common": 87,
           "fix": 45,
           "in_first_two": 133,
-          "acted": 4,
-          "acted_right": 3
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 4,
+      "over_limit_right": 3
     },
     {
       "repository": "conventional-changelog/commitlint",
@@ -426,8 +444,8 @@
         "most_common": 462,
         "fix": 61,
         "in_first_two": 548,
-        "acted": 459,
-        "acted_right": 444
+        "acted": 457,
+        "acted_right": 442
       },
       "parts": {
         "chore": {
@@ -457,10 +475,12 @@
           "most_common": 50,
           "fix": 50,
           "in_first_two": 77,
-          "acted": 2,
-          "acted_right": 2
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 2,
+      "over_limit_right": 2
     },
     {
       "repository": "googleapis/python-storage",
@@ -472,8 +492,8 @@
         "most_common": 297,
         "fix": 81,
         "in_first_two": 428,
-        "acted": 155,
-        "acted_right": 147
+        "acted": 133,
+        "acted_right": 132
       },
       "parts": {
         "chore": {
@@ -503,10 +523,12 @@
           "most_common": 160,
           "fix": 80,
           "in_first_two": 279,
-          "acted": 22,
-          "acted_right": 15
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 22,
+      "over_limit_right": 15
     },
     {
       "repository": "iamkun/dayjs",
@@ -518,8 +540,8 @@
         "most_common": 314,
         "fix": 314,
         "in_first_two": 548,
-        "acted": 160,
-        "acted_right": 135
+        "acted": 101,
+        "acted_right": 98
       },
       "parts": {
         "chore": {
@@ -549,10 +571,12 @@
           "most_common": 311,
           "fix": 311,
           "in_first_two": 345,
-          "acted": 59,
-          "acted_right": 37
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 59,
+      "over_limit_right": 37
     },
     {
       "repository": "jdx/mise",
@@ -598,7 +622,9 @@
           "acted": 0,
           "acted_right": 0
         }
-      }
+      },
+      "over_limit": 0,
+      "over_limit_right": 0
     },
     {
       "repository": "litestar-org/litestar",
@@ -610,8 +636,8 @@
         "most_common": 216,
         "fix": 163,
         "in_first_two": 461,
-        "acted": 219,
-        "acted_right": 205
+        "acted": 181,
+        "acted_right": 175
       },
       "parts": {
         "chore": {
@@ -641,10 +667,12 @@
           "most_common": 155,
           "fix": 155,
           "in_first_two": 237,
-          "acted": 38,
-          "acted_right": 30
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 38,
+      "over_limit_right": 30
     },
     {
       "repository": "open-policy-agent/gatekeeper",
@@ -656,8 +684,8 @@
         "most_common": 490,
         "fix": 66,
         "in_first_two": 523,
-        "acted": 374,
-        "acted_right": 369
+        "acted": 371,
+        "acted_right": 366
       },
       "parts": {
         "chore": {
@@ -687,10 +715,12 @@
           "most_common": 114,
           "fix": 60,
           "in_first_two": 130,
-          "acted": 3,
-          "acted_right": 3
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 3,
+      "over_limit_right": 3
     },
     {
       "repository": "vitest-dev/vitest",
@@ -702,8 +732,8 @@
         "most_common": 287,
         "fix": 287,
         "in_first_two": 489,
-        "acted": 76,
-        "acted_right": 69
+        "acted": 65,
+        "acted_right": 59
       },
       "parts": {
         "chore": {
@@ -733,10 +763,12 @@
           "most_common": 281,
           "fix": 281,
           "in_first_two": 380,
-          "acted": 11,
-          "acted_right": 10
+          "acted": 0,
+          "acted_right": 0
         }
-      }
+      },
+      "over_limit": 11,
+      "over_limit_right": 10
     }
   ]
 }

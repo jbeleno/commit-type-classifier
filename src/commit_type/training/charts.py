@@ -59,7 +59,8 @@ def _coverage(evaluation: Evaluation, path: Path) -> None:
     acting = evaluation.acting
     axes.plot([acting.share], [acting.precision], "o", color=_INK)
     axes.annotate(
-        f"writes the type by itself:\n{acting.share:.0%} of commits, {acting.precision:.0%} right",
+        f"from a probability of {acting.threshold:.0%}:\n"
+        f"{acting.share:.0%} of commits, {acting.precision:.0%} right",
         (acting.share, acting.precision),
         (12, 10),
         textcoords="offset points",

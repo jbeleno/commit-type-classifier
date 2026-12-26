@@ -58,7 +58,7 @@ def _comparison(evaluation: Evaluation) -> str:
 - Against the first published model, the served one gains {100 * gain.value:.1f} points of accuracy [{100 * gain.low:.1f} to {100 * gain.high:.1f}]. The published one weighs every type the same, so it finds more of the rare ones (better macro-F1) and is wrong more often.
 - On the task as it was first published, five types and {evaluation.first_five.commits:,} commits, the first model gets {evaluation.first_five.published:.1%} on projects it never saw, not the 70.9% it announced; the served one, {evaluation.first_five.served:.1%}.
 - With a random split, where the projects of the test are also in training, the served model would show {evaluation.seen_projects_accuracy:.1%}. The difference is what it learns about the projects, not about the commits.
-- With the diff alone, before there is a message, it is right {evaluation.diff_only_accuracy:.1%} of the time, and it never says it is sure."""
+- With the diff alone, before there is a message, it is right {evaluation.diff_only_accuracy:.1%} of the time."""
 
 
 def _types(evaluation: Evaluation) -> str:
@@ -88,9 +88,9 @@ What it says (columns) for each type declared by the author (rows):
 
 def _acting(evaluation: Evaluation) -> str:
     acting = evaluation.acting
-    return f"""## When it acts by itself
+    return f"""## Could it act by itself?
 
-For commits with code, the hook writes the type only when the model is sure, which means a probability of {acting.threshold:.0%} or more. That limit aims to be right {RIGHT_ENOUGH:.0%} of the time, which is a choice. Measured with limits chosen on other folds, it acts on {acting.share:.0%} of the commits and is right on {acting.precision:.1%} of them.
+With code, the hook only suggests. This is what it would get if it wrote the type from some probability on. To be right {RIGHT_ENOUGH:.0%} of the time, which is a choice, the limit is {acting.threshold:.0%}: with limits chosen on other folds, {acting.share:.0%} of the commits reach it, and it is right on {acting.precision:.1%} of them. In [other repositories](other-repositories.md) that limit is not enough, and that is why it does not write.
 
 ![Right answers against commits answered](img/coverage.svg)
 

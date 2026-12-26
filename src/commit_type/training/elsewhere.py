@@ -15,7 +15,7 @@ from pathlib import Path
 
 from commit_type.audit import Reviewed, audit
 from commit_type.diff import Diff
-from commit_type.files import decided_by
+from commit_type.files import decided_by, language
 from commit_type.git import Commit, history
 from commit_type.labels import LABELS, read_declared
 from commit_type.model import Model
@@ -62,12 +62,18 @@ class Counts:
 
 @dataclass(frozen=True)
 class Found:
-    """One repository, whole and by what settles the answer: a rule about files or the model."""
+    """One repository, whole and by what settles the answer: a rule about files or the model.
+
+    ``over_limit`` commits with code reach the limit that was enough on the corpus. The hook
+    does not write them; they are counted to see whether it could.
+    """
 
     repository: str
     sha: str
     total: Counts
     parts: dict[str, Counts]
+    over_limit: int
+    over_limit_right: int
 
 
 def measure(folder: Path, model: Model) -> dict[str, list[Found]]:
@@ -100,7 +106,23 @@ def _measure_one(repository: str, sha: str, folder: Path, model: Model) -> Found
     parts: dict[str, list[Reviewed]] = {part: [] for part in PARTS}
     for one in reviewed:
         parts[decided_by(Diff(one.commit.diff).paths) or "model"].append(one)
-    return Found(repository, sha, _count(reviewed), {k: _count(v) for k, v in parts.items()})
+    over = [one for one in parts["model"] if _reaches_limit(one, model)]
+    return Found(
+        repository=repository,
+        sha=sha,
+        total=_count(reviewed),
+        parts={name: _count(part) for name, part in parts.items()},
+        over_limit=len(over),
+        over_limit_right=sum(one.agrees for one in over),
+    )
+
+
+def _reaches_limit(one: Reviewed, model: Model) -> bool:
+    """That limit was set with a message and a diff, in the languages of the corpus."""
+    paths = Diff(one.commit.diff).paths
+    familiar = all(f"language:{language(path)}" in model.vocabulary for path in paths)
+    whole = bool(read_declared(one.commit.message).text.strip() and paths)
+    return whole and familiar and one.suggestion.probability >= model.threshold
 
 
 def _count(reviewed: list[Reviewed]) -> Counts:
