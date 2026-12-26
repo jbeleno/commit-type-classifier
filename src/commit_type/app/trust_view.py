@@ -36,8 +36,8 @@ def show_trust() -> None:
         "always with a model that never saw the project. Saying “fix” every time would get "
         f"{always_fix['accuracy']['value']:.0%}, so read that figure with care.\n\n"
         f"- The right type is one of its first two **{served['top_two']:.0%}** of the time.\n"
-        f"- When it says it is sure ({acting['share']:.0%} of the commits), it is right "
-        f"**{acting['precision']:.0%}** of the time.\n"
+        f"- From a probability of {acting['threshold']:.0%} ({acting['share']:.0%} of the "
+        f"commits) it is right **{acting['precision']:.0%}** of the time.\n"
         "- It learned from messages in English and short diffs. With others it is less right.\n"
         f"- It never answers {', '.join(OTHER_TYPES[:-1])} or {OTHER_TYPES[-1]}."
     )
@@ -76,23 +76,23 @@ def _on_other_repositories(found: list[dict[str, Any]]) -> None:
     )
     st.markdown(
         f"The latest commits of {len(found)} public repositories that had no part in building "
-        f"it. It is sure of {_share(totals, 'acted', 'typed'):.0%} of the commits, and right in "
-        f"**{_share(totals, 'acted_right', 'acted'):.0%}** of those, but most only change "
-        "lockfiles, CI or settings, which a rule settles. **Where there is code** it agrees "
-        f"{_share(code, 'right', 'known'):.0%} of the time, and is sure of "
-        f"{_share(code, 'acted', 'typed'):.0%}: right in "
-        f"{_share(code, 'acted_right', 'acted'):.0%} of those."
+        f"it. The hook writes the type in {_share(totals, 'acted', 'typed'):.0%} of the commits, "
+        "those that only change lockfiles, CI or settings: a rule settles them, and it is right "
+        f"in **{_share(totals, 'acted_right', 'acted'):.0%}**. **Where there is code** it agrees "
+        f"{_share(code, 'right', 'known'):.0%} of the time, so it only suggests: even "
+        "when it is most certain, it is right in just "
+        f"{_share(found, 'over_limit_right', 'over_limit'):.0%}."
     )
     rows = pd.DataFrame(
         {
             "Agrees": [f"{one['right'] / one['known']:.0%}" for one in totals],
             "Agrees, with code": [f"{one['right'] / one['known']:.0%}" for one in code],
-            "Right when sure": [f"{one['acted_right'] / one['acted']:.0%}" for one in totals],
+            "Right when it writes": [f"{one['acted_right'] / one['acted']:.0%}" for one in totals],
         },
         index=pd.Index([one["repository"].partition("/")[2] for one in found], name="Repository"),
     )
     st.table(rows)
 
 
-def _share(counts: list[dict[str, int]], part: str, whole: str) -> float:
+def _share(counts: list[dict[str, Any]], part: str, whole: str) -> float:
     return sum(one[part] for one in counts) / sum(one[whole] for one in counts)

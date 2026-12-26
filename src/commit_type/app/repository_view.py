@@ -66,7 +66,7 @@ def _show_result(result: Audit) -> None:
             "yours": st.column_config.TextColumn("Yours", width="small"),
             "model": st.column_config.TextColumn("Model", width="small"),
             "sure": st.column_config.ProgressColumn(
-                "How sure", format="%.0f %%", min_value=0, max_value=100, width="small"
+                "How likely", format="%.0f %%", min_value=0, max_value=100, width="small"
             ),
             "subject": st.column_config.TextColumn("Subject", width="large"),
         },

@@ -3,12 +3,18 @@
 Reads a Git commit, its message and its diff, and says what kind of change it is: `feat`, `fix`, `docs`, `refactor`, `test` or `chore`. Use it from the terminal, as a Git hook or in a web demo. It runs on your computer and sends nothing anywhere.
 
 ```console
-$ git commit -m "add a case for adding days"
-commit-type: wrote test (91%), then chore (5%); to change it: git commit --amend
+$ git commit -am "handle an empty cart on checkout"
+commit-type: maybe fix (87%), then feat (6%); your message stays as you write it
 
-$ git log -1 --format=%s
-test: add a case for adding days
+$ git commit -am "raise the minimum version of requests"
+commit-type: wrote chore (91%), then fix (5%); to change it: git commit --amend
+
+$ git log -2 --format=%s
+chore: raise the minimum version of requests
+handle an empty cart on checkout
 ```
+
+With code it only suggests. It writes the type by itself when the commit changes nothing but lockfiles, CI or settings, because a rule settles that.
 
 ![The demo: a message, its diff and the type it suggests](docs/img/demo.png)
 
@@ -32,12 +38,12 @@ Without the demo, `uv tool install .` only brings NumPy. To remove it all, `uv t
 | Command | What it does |
 |---|---|
 | `commit-type suggest` | The type of what you have staged. With `-m "…"` it reads the message too; with `--json`, for scripts |
-| `commit-type hook install` | From then on, `git commit -m "…"` gets its type written when the model is sure. If not, it only tells you. When Git opens the editor, the suggestion is a comment |
+| `commit-type hook install` | From then on, `git commit` tells you the type in the terminal. It only writes it when you use `-m` or `-F` and a rule settles it: just lockfiles, CI or settings |
 | `commit-type hook remove` | Takes it out |
 | `commit-type audit ~/shop --last 200` | Compares its answers with the types your team wrote: whether to trust it *in that repository* |
 | `commit-type write` | Drafts the whole message with a local model of [Ollama](https://ollama.com). The type is still chosen by the classifier |
 
-The hook adds a tenth of a second. It never changes a type you wrote, leaves merges, rebases and `--amend` alone, does not touch a hook you already have, and if it fails the commit goes on as if it were not there.
+The hook adds a tenth of a second. Its suggestions never go into your message, nor does it change a type you wrote. It leaves merges, rebases and `--amend` alone, does not touch a hook you already have, and if it fails the commit goes on as if it were not there.
 
 ## How right it is
 
@@ -47,7 +53,7 @@ The hook adds a tenth of a second. It never changes a type you wrote, leaves mer
 | Their commits with code, where no rule helps | 54% | 55% |
 | 44,063 commits with code, in projects it never saw | **65.3%** [63.4 to 66.9] | 55.4% |
 
-When it is sure it writes the type by itself: it is in 37% of the commits of those eight repositories, and right in 92% of them. **Nine out of ten of those only change lockfiles, CI or settings, which a rule settles.** With code it is sure of 5%, and right in 72% of those, below the 85% it aims for. So expect it to write `chore` for you and to suggest the rest; it takes most `feat` and `refactor` for a `fix`. It varies a lot by repository: run `commit-type audit` on yours before installing the hook.
+**The hook writes the type by itself in 34% of the commits of those eight repositories, and is right in 94% of them.** They are the ones that only change lockfiles, CI or settings, so it always writes `chore`. With code it only suggests: even in the 5% where the model is most certain, it is right in 72% of them, below the 85% we ask for to write. It takes most `feat` and `refactor` for a `fix`. It varies a lot by repository: run `commit-type audit` on yours before installing the hook.
 
 Details, with intervals and where it fails: [evaluation](docs/evaluation.md), [other repositories](docs/other-repositories.md) and [model card](docs/model-card.md).
 

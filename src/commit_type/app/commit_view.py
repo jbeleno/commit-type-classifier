@@ -50,9 +50,12 @@ def _show_answer(suggestion: Suggestion, text: str) -> None:
     label.markdown(f"## {coloured(suggestion.label)}")
     with meaning:
         st.markdown(
-            f"{MEANING[suggestion.label].capitalize()}."
-            if suggestion.sure
-            else f"Not sure. It could also be **{suggestion.runner_up}**: you decide."
+            f"{MEANING[suggestion.label].capitalize()}. "
+            + (
+                "No code here: a rule settles it, and the hook writes it for you."
+                if suggestion.sure
+                else f"Only a suggestion, it could also be **{suggestion.runner_up}**: you decide."
+            )
         )
         if text:
             st.code(f"{suggestion.label}: {text}", language=None, wrap_lines=True)

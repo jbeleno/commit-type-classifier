@@ -30,6 +30,12 @@ def test_what_is_written_changes_the_answer(app):
     assert app.code[0].value == "docs: explain how to install"
 
 
+def test_it_says_when_the_hook_writes_and_when_it_only_suggests(app):
+    assert "Only a suggestion" in app.markdown[2].value
+    app.button_group[0].set_value("Upkeep").run()
+    assert "the hook writes it for you" in app.markdown[2].value
+
+
 def test_an_empty_commit_asks_for_one(app):
     app.text_area(key="diff").set_value("")
     app.text_input(key="message").set_value("").run()
