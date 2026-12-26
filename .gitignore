@@ -8,6 +8,9 @@ __pycache__/
 .env
 *.log
 
+# --- What `commit-type reproduce --sample` writes ---
+trial/
+
 # --- Large files the experiments download or train ---
 experiments/data/
 experiments/models_saved/baseline_tfidf.joblib

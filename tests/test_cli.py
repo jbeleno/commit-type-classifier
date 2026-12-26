@@ -118,6 +118,17 @@ def test_a_port_that_does_not_exist_is_rejected(port, capsys):
     assert "--port" in capsys.readouterr().err
 
 
+def test_a_trial_never_replaces_the_served_model(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        "commit_type.training.reproduce.reproduce", lambda output, sample: calls.append(output)
+    )
+    main(["reproduce", "--sample", "500"])
+    main(["reproduce", "--sample", "500", "--output", "elsewhere"])
+    main(["reproduce"])
+    assert calls == [Path("trial"), Path("elsewhere"), None]
+
+
 def test_write_uses_the_first_model_there_is(ollama, repository, capsys):
     repository.stage("README.md", "Install it with make\n")
     ollama.names = ["nomic-embed-text", "small:1b"]

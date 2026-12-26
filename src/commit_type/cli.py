@@ -100,7 +100,9 @@ def demo(options: argparse.Namespace) -> int:
 def reproduce(options: argparse.Namespace) -> int:
     from commit_type.training.reproduce import reproduce as run
 
-    run(options.output, options.sample)
+    # A trial must not replace the served model with a worse one.
+    output = options.output or (Path("trial") if options.sample else None)
+    run(output, options.sample)
     return 0
 
 
@@ -194,7 +196,9 @@ def _parser() -> argparse.ArgumentParser:
     command.set_defaults(run=demo)
 
     command = commands.add_parser("reproduce", help="train, evaluate and write model and report")
-    command.add_argument("--output", type=Path, help="write here instead of the repository")
+    command.add_argument(
+        "--output", type=Path, help="write here instead of the repository (with --sample, trial/)"
+    )
     command.add_argument("--sample", type=_positive, help="use only this many commits, to try it")
     command.set_defaults(run=reproduce)
 
