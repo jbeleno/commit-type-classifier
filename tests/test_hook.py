@@ -62,6 +62,37 @@ def test_code_of_the_repository_is_never_run(hooked):
     assert "the hook ran" not in done.stderr
 
 
+def test_a_fixup_still_joins_its_commit(hooked, monkeypatch):
+    hooked.commit("chore: module", "go.mod", "module shop\n")
+    hooked.stage("go.mod", MODULE)
+    hooked.git("commit", "--fixup", "HEAD")
+    assert hooked.message() == "fixup! chore: module"
+
+    monkeypatch.setenv("GIT_SEQUENCE_EDITOR", "true")
+    hooked.git("rebase", "-q", "-i", "--autosquash", "HEAD~2")
+    assert hooked.git("log", "--format=%s").stdout.splitlines() == ["chore: module", "chore: start"]
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "deps: newer Go",
+        "deps(go)!: newer Go",
+        "build/go: newer Go",
+        "🔧 chore: newer Go",
+        ":wrench: newer Go",
+        "chore : newer Go",
+        'Revert "newer Go"',
+        "squash! newer Go",
+        "amend! newer Go",
+    ],
+)
+def test_any_other_prefix_is_respected(hooked, message):
+    hooked.stage("go.mod", MODULE)
+    hooked.git("commit", "-m", message)
+    assert hooked.message() == message
+
+
 def test_with_an_editor_the_suggestion_is_a_comment(hooked, monkeypatch):
     write_with_editor(
         hooked, monkeypatch, f'cp "$1" "{hooked.path.parent}/seen"; echo "docs: mine" > "$1"'

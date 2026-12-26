@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+import re
 import shlex
 import sys
 from pathlib import Path
 
 from commit_type.git import GitError, run, staged_diff
-from commit_type.labels import read_declared
 from commit_type.model import Model, Suggestion
 
 NAME = "prepare-commit-msg"
@@ -16,6 +16,11 @@ _OURS = "# Installed by commit-type"
 _LEAVE_ALONE = {"merge", "squash", "commit"}
 # While one of these exists, git is replaying commits that already have a message.
 _REPLAYING = ("rebase-merge", "rebase-apply", "CHERRY_PICK_HEAD", "REVERT_HEAD")
+# Beginnings with a meaning of their own: rebase looks for "fixup!", and some teams write
+# "deps:", "net/http:" or an emoji.
+_TAKEN = re.compile(
+    r"""(fixup|squash|amend)!\ |Revert\ "|[^\w\n]*[\w./-]+(\([^)\n]*\))?!?\ *:""", re.X
+)
 
 
 class HookError(RuntimeError):
@@ -62,7 +67,7 @@ def prepare(repository: Path, message_file: Path, source: str, model: Model) -> 
     content = message_file.read_text(encoding="utf-8", errors="surrogateescape")
     comment = _comment_mark(repository)
     written = _written(content, comment)
-    if read_declared(written).type:
+    if _TAKEN.match(written):
         return None
     diff = staged_diff(repository)
     if not diff.strip() and not written:
