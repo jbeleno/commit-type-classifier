@@ -22,16 +22,21 @@ def show_commit() -> None:
         key="example",
         on_change=lambda: _load(st.session_state.example),
     )
+    # Above what it depends on, so that a phone shows it without scrolling.
+    answer = st.container(key="answer")
     left, right = st.columns([3, 2], gap="large")
     with left:
         message = st.text_input("Message", key="message")
         diff = st.text_area("Diff", key="diff", height=230, help="What git diff prints. Optional.")
+    if not message.strip() and not diff.strip():
+        answer.info("Write a message or paste a diff to see its type.")
+        return
+    text = read_declared(message).text
+    suggestion = default_model().suggest(text, diff)
+    with answer:
+        _show_answer(suggestion, text)
     with right:
-        if not message.strip() and not diff.strip():
-            st.info("Write a message or paste a diff to see its type.")
-            return
-        text = read_declared(message).text
-        _show_answer(default_model().suggest(text, diff), text)
+        _show_reasons(suggestion)
 
 
 def _load(name: str | None) -> None:
@@ -41,15 +46,20 @@ def _load(name: str | None) -> None:
 
 
 def _show_answer(suggestion: Suggestion, text: str) -> None:
-    st.markdown(f"## {coloured(suggestion.label)}")
-    st.markdown(
-        f"{MEANING[suggestion.label].capitalize()}."
-        if suggestion.sure
-        else f"Not sure. It could also be **{suggestion.runner_up}**: you decide."
-    )
+    label, meaning = st.columns([1, 4], vertical_alignment="center")
+    label.markdown(f"## {coloured(suggestion.label)}")
+    with meaning:
+        st.markdown(
+            f"{MEANING[suggestion.label].capitalize()}."
+            if suggestion.sure
+            else f"Not sure. It could also be **{suggestion.runner_up}**: you decide."
+        )
+        if text:
+            st.code(f"{suggestion.label}: {text}", language=None, wrap_lines=True)
+
+
+def _show_reasons(suggestion: Suggestion) -> None:
     st.altair_chart(type_bars(suggestion.probabilities, "How likely each type is"), width="stretch")
     if suggestion.evidence:
         reasons = "\n".join(f"- {describe(token)}" for token in suggestion.evidence)
         st.markdown(f"What weighed the most:\n{reasons}")
-    if text:
-        st.code(f"{suggestion.label}: {text}", language=None, wrap_lines=True)

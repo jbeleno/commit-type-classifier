@@ -27,7 +27,10 @@ def show_trust() -> None:
     served, always_fix = models["tokens"], models["majority"]
     acting = metrics["acting"]
     _on_other_repositories(load_figures("elsewhere.json")["fresh"])
-    st.subheader(f"On commits with code, right {served['accuracy']['value']:.0%} of the time")
+    st.subheader(
+        "On commits like those it learned from, right "
+        f"{served['accuracy']['value']:.0%} of the time"
+    )
     st.markdown(
         f"Measured on {metrics['commits']:,} commits from {metrics['projects']:,} projects, "
         "always with a model that never saw the project. Saying “fix” every time would get "

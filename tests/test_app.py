@@ -16,7 +16,10 @@ def answer(page: AppTest) -> str:
 
 
 def test_the_first_screen_already_has_an_answer(app):
-    assert "[fix]" in answer(app)
+    # Before the fields in the page, which is what a phone shows on top.
+    _, first, fields = app.tabs[0].children.values()
+    assert "[fix]" in first.markdown[0].value
+    assert fields.text_input[0].value == "handle an empty cart on checkout"
     assert app.code[0].value == "fix: handle an empty cart on checkout"
 
 

@@ -1,0 +1,37 @@
+/* Streamlit leaves a blank band on top that pushes the answer off a phone screen. */
+.stMainBlockContainer {
+  max-width: 1120px;
+  padding-top: 3.5rem;
+}
+
+.st-key-answer {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  background: #16213a;
+}
+
+.st-key-answer h2 {
+  padding: 0;
+  font-size: 2.75rem;
+}
+
+.st-key-diff textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+/* White on the light blue of the theme cannot be read. */
+[data-testid^="stBaseButton-primary"] {
+  color: #0b1220;
+}
+
+@media (max-width: 640px) {
+  .stHorizontalBlock {
+    gap: 1rem;
+  }
+
+  .st-key-answer {
+    padding: 1rem;
+  }
+}
