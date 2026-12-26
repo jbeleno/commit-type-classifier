@@ -95,7 +95,6 @@ def _proba_cnn(df: pd.DataFrame) -> np.ndarray:
 
 @lru_cache(maxsize=2)
 def _hf_bundle(artifact_dir: str):
-    import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
     from src.models.distilbert_model import _device
@@ -236,7 +235,10 @@ def model_is_available(model_name: str) -> bool:
     if model_name == "codebert":
         return (MODELS_DIR / "codebert" / "config.json").exists()
     if model_name == "ensemble":
-        return (MODELS_DIR / "ensemble" / "weights.json").exists()
+        weights = MODELS_DIR / "ensemble" / "weights.json"
+        return weights.exists() and all(
+            model_is_available(member) for member in json.loads(weights.read_text())["models"]
+        )
     if model_name.startswith("llm:") or model_name == "llm-ensemble":
         try:
             from src.llm import ollama_client

@@ -1248,12 +1248,18 @@ def main() -> None:
         unsafe_allow_html=True,
     )
     tabs = st.tabs(["Chat", "Generate", "Predict", "Repository", "History", "Metrics"])
-    with tabs[0]: tab_chat()
-    with tabs[1]: tab_generate()
-    with tabs[2]: tab_predict()
-    with tabs[3]: tab_repo()
-    with tabs[4]: tab_history()
-    with tabs[5]: tab_metrics()
+    with tabs[0]:
+        tab_chat()
+    with tabs[1]:
+        tab_generate()
+    with tabs[2]:
+        tab_predict()
+    with tabs[3]:
+        tab_repo()
+    with tabs[4]:
+        tab_history()
+    with tabs[5]:
+        tab_metrics()
 
 
 if __name__ == "__main__":

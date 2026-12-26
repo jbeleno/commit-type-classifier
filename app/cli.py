@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import csv
 import json
-import sys
 from pathlib import Path
 from typing import List
 
@@ -38,7 +37,7 @@ def _emit(prediction, message_preview: str = "") -> None:
         console.print(f"  msg:   {message_preview[:120]}")
 
 
-@app.command()
+@app.command(name="predict")
 def predict_cmd(
     message: str = typer.Option(..., "--message", "-m", help="Commit message text."),
     diff: str = typer.Option("", "--diff", "-d", help="Optional unified diff text."),
@@ -50,16 +49,6 @@ def predict_cmd(
     _emit(p)
     if log:
         history.log_prediction(message, diff, p, source="cli")
-
-
-@app.command(name="predict")
-def predict_alias(
-    message: str = typer.Option(..., "--message", "-m"),
-    diff: str = typer.Option("", "--diff", "-d"),
-    model: str = typer.Option("baseline_tfidf", "--model"),
-    log: bool = typer.Option(True, "--log/--no-log"),
-):
-    predict_cmd.callback(message=message, diff=diff, model=model, log=log)  # type: ignore
 
 
 @app.command()
