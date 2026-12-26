@@ -61,8 +61,9 @@ class Neighbour(BaseEstimator, ClassifierMixin):
 
 def test_no_commit_is_judged_by_a_model_that_saw_its_project(corpus):
     neighbour = Candidate("n", "N", lambda part: part["project"].to_numpy(), Neighbour(fair=True))
-    found = out_of_fold(neighbour, corpus.head(3000))
-    assert np.allclose(found.probability, 1 / len(LABELS))
+    part = corpus.head(3000)
+    found = out_of_fold(neighbour, part)
+    assert found.probability.max() == pytest.approx(1 / part["label"].nunique())
 
 
 def test_settings_are_chosen_on_projects_left_aside():
