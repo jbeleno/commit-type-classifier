@@ -46,11 +46,12 @@ def _load(name: str | None) -> None:
 
 
 def _show_answer(suggestion: Suggestion, text: str) -> None:
+    means = MEANING[suggestion.label]
     label, meaning = st.columns([1, 4], vertical_alignment="center")
     label.markdown(f"## {coloured(suggestion.label)}")
     with meaning:
         st.markdown(
-            f"{MEANING[suggestion.label].capitalize()}. "
+            f"{means[0].upper()}{means[1:]}. "
             + (
                 "No code here: a rule settles it, and the hook writes it for you."
                 if suggestion.sure

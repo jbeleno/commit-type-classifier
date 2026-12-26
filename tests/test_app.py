@@ -33,6 +33,7 @@ def test_what_is_written_changes_the_answer(app):
 def test_it_says_when_the_hook_writes_and_when_it_only_suggests(app):
     assert "Only a suggestion" in app.markdown[2].value
     app.button_group[0].set_value("Upkeep").run()
+    assert app.markdown[2].value.startswith("Dependencies, builds and CI. No code here")
     assert "the hook writes it for you" in app.markdown[2].value
 
 
